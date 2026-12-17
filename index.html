@@ -20,15 +20,17 @@
       --text-muted: #475569;
       --text-light: #64748b;
 
-      --accent: #1e3a8a;         /* Deep Navy - Best Fit & Primary UI */
-      --accent-hover: #172554;
+      --accent: #1e3a5f;         /* Deep Navy - Best Fit & Primary UI */
+      --accent-hover: #152a45;
       --accent-soft: #eff6ff;
 
       --max-color: #b91c1c;      /* Crimson - Max Line */
       --min-color: #0f766e;      /* Teal - Min Line */
+      --curve-color: #7c3aed;    /* Violet - Exploratory Curve Preview */
 
       --error-bg: #fee2e2;
       --error-border: #dc2626;
+      --error-text: #991b1b;
       --warn-bg: #fffbeb;
       --warn-border: #f59e0b;
       --warn-text: #92400e;
@@ -42,7 +44,7 @@
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
       --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
       --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.18);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
@@ -76,13 +78,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 9px 16px;
+      padding: 8px 16px;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-light);
       box-shadow: var(--shadow-sm);
       flex-shrink: 0;
       flex-wrap: wrap;
-      z-index: 20;
+      z-index: 30;
     }
 
     .topbar-left, .topbar-right {
@@ -152,7 +154,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       padding: 6px 11px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
@@ -184,9 +186,51 @@
     .btn-subtle:hover { background: var(--bg-app); color: var(--text-main); border-color: var(--border-light); }
 
     .btn-sm { padding: 4px 9px; font-size: 12px; }
+    .btn-xs { padding: 2px 7px; font-size: 11.5px; }
 
     .btn-danger { background: #dc2626; border-color: #dc2626; color: #ffffff; }
     .btn-danger:hover { background: #b91c1c; border-color: #b91c1c; }
+
+    .btn-active-toggle {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Examples Dropdown */
+    .dropdown-wrap { position: relative; display: inline-block; }
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      min-width: 265px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      padding: 4px;
+      display: none;
+      z-index: 60;
+    }
+    .dropdown-menu.open { display: block; }
+    .dropdown-item {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .dropdown-item:hover { background: var(--accent-soft); }
+    .dropdown-item strong { font-weight: 600; color: var(--accent); }
+    .dropdown-item span { font-size: 11.5px; color: var(--text-light); }
 
     /* Main Split Workspace */
     .workspace {
@@ -198,8 +242,8 @@
 
     .left-panel {
       width: 38%;
-      min-width: 340px;
-      max-width: 520px;
+      min-width: 350px;
+      max-width: 540px;
       background: var(--bg-surface);
       border-right: 1px solid var(--border-light);
       display: flex;
@@ -245,7 +289,7 @@
 
     .tab-btn {
       flex: 1;
-      padding: 11px 8px;
+      padding: 11px 6px;
       background: transparent;
       border: none;
       border-bottom: 2px solid transparent;
@@ -276,7 +320,7 @@
       border: 1px solid var(--border-light);
       border-radius: var(--radius-md);
       padding: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .section-title {
@@ -285,7 +329,7 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
-      margin: 0 0 10px 0;
+      margin: 0 0 9px 0;
     }
 
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -298,7 +342,7 @@
     input[type="number"],
     select {
       width: 100%;
-      padding: 7px 9px;
+      padding: 6px 9px;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       background: var(--bg-surface);
@@ -313,13 +357,13 @@
     select:focus {
       outline: none;
       border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.15);
+      box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.15);
     }
 
     input.invalid {
       background: var(--error-bg);
       border-color: var(--error-border);
-      color: #991b1b;
+      color: var(--error-text);
     }
 
     .checkbox-row {
@@ -331,25 +375,70 @@
       cursor: pointer;
       user-select: none;
     }
-    .checkbox-row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
+    .checkbox-row input[type="checkbox"],
+    .checkbox-row input[type="radio"] {
+      width: 15px;
+      height: 15px;
       accent-color: var(--accent);
       cursor: pointer;
       margin: 0;
     }
 
+    /* Segmented Control for Standard vs Repeated Trials */
+    .segmented {
+      display: flex;
+      background: var(--bg-app);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      margin-bottom: 12px;
+      gap: 3px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 6px 8px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s;
+    }
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
     /* =========================================================================
-       DATA TABLE
+       DATA TABLE & BANNERS
        ========================================================================= */
     .table-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 8px;
       flex-wrap: wrap;
     }
+
+    .paste-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      color: var(--accent);
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .paste-banner.visible { display: flex; }
 
     .paste-hint {
       font-size: 11.5px;
@@ -364,23 +453,24 @@
       background: var(--bg-surface);
     }
 
-    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     .data-table th {
       background: var(--bg-subtle);
       color: var(--text-muted);
       font-weight: 600;
-      font-size: 12px;
-      padding: 7px 6px;
+      font-size: 11.5px;
+      padding: 7px 5px;
       border-bottom: 1px solid var(--border-light);
       text-align: left;
       white-space: nowrap;
     }
     .data-table td {
-      padding: 3px 4px;
+      padding: 3px 3px;
       border-bottom: 1px solid var(--border-light);
       vertical-align: middle;
     }
     .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr.row-domain-err td { background: #fff7ed; }
 
     .row-num {
       width: 28px;
@@ -391,15 +481,30 @@
       user-select: none;
     }
 
+    .domain-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: help;
+      margin-left: 2px;
+    }
+
     .cell-input {
       width: 100%;
-      min-width: 56px;
-      padding: 5px 6px;
+      min-width: 50px;
+      padding: 5px 5px;
       border: 1px solid transparent;
       border-radius: 4px;
       background: transparent;
       font-family: var(--font-mono);
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-main);
     }
     .cell-input:hover { background: var(--bg-subtle); border-color: var(--border-light); }
@@ -407,17 +512,27 @@
       outline: none;
       background: var(--bg-surface);
       border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.14);
+      box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.14);
     }
     .cell-input.invalid {
       background: var(--error-bg);
       border-color: var(--error-border);
-      color: #991b1b;
+      color: var(--error-text);
+    }
+
+    .computed-cell {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent);
+      background: #f8fafc;
+      padding: 4px 6px;
+      white-space: nowrap;
+      font-weight: 600;
     }
 
     .del-row-btn {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border: none;
       background: transparent;
       color: var(--text-light);
@@ -438,8 +553,53 @@
       border-radius: var(--radius-sm);
       display: none;
     }
-    .status-banner.error { display: block; background: var(--error-bg); color: #991b1b; border: 1px solid #fecaca; }
-    .status-banner.info { display: block; background: var(--accent-soft); color: var(--accent); border: 1px solid #bfdbfe; }
+    .status-banner.error { display: block; background: var(--error-bg); color: var(--error-text); border: 1px solid #fecaca; }
+    .status-banner.warn  { display: block; background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .status-banner.info  { display: block; background: var(--accent-soft); color: var(--accent); border: 1px solid #bfdbfe; }
+
+    /* Transform Suggestion & Preview */
+    .suggest-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .suggest-bar.visible { display: flex; }
+
+    .domain-pill {
+      display: none;
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #fecaca;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .domain-pill.visible { display: inline-block; }
+
+    details.transform-preview {
+      margin-top: 10px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      padding: 6px 8px;
+    }
+    details.transform-preview summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      user-select: none;
+    }
 
     /* =========================================================================
        SPECIAL SYMBOL STRIP
@@ -462,7 +622,7 @@
     .sym-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
     /* =========================================================================
-       LINES & RESULTS TAB
+       LINES, GRADIENT TRIANGLE & EXPLORATORY CURVE TAB
        ========================================================================= */
     .line-card {
       background: var(--bg-surface);
@@ -508,7 +668,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 12px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     .summary-row {
@@ -522,6 +682,26 @@
     }
     .summary-row:last-child { border-bottom: none; }
     .summary-val { font-family: var(--font-mono); font-weight: 600; color: var(--text-main); text-align: right; }
+
+    .curve-card {
+      background: #faf5ff;
+      border: 1px solid #ddd6fe;
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      margin-top: 12px;
+    }
+    .curve-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: #ede9fe;
+      color: #5b21b6;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
 
     .autofit-box {
       background: #f8fafc;
@@ -540,7 +720,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       background: var(--bg-surface);
       border: 1px solid var(--border-light);
       border-radius: var(--radius-md);
@@ -549,10 +729,10 @@
       flex-shrink: 0;
     }
 
-    .canvas-toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .canvas-toolbar-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
     .instruction-pill {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
       background: var(--bg-subtle);
       border: 1px solid var(--border-light);
@@ -560,7 +740,6 @@
       border-radius: 999px;
     }
 
-    /* Help Mode Coaching Bar */
     .help-bar {
       display: none;
       background: var(--warn-bg);
@@ -606,8 +785,8 @@
       touch-action: none;
     }
 
-    .drag-handle { cursor: grab; }
-    .drag-handle.dragging { cursor: grabbing; }
+    .drag-handle, .tri-handle { cursor: grab; }
+    .drag-handle.dragging, .tri-handle.dragging { cursor: grabbing; }
 
     /* =========================================================================
        MODALS & SETTINGS SLIDE-OVER DRAWER
@@ -627,7 +806,7 @@
     .modal-box {
       background: var(--bg-surface);
       border-radius: var(--radius-lg);
-      max-width: 480px;
+      max-width: 490px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
@@ -670,11 +849,7 @@
       margin-top: 14px;
     }
 
-    .radio-group {
-      display: flex;
-      gap: 14px;
-      margin-top: 4px;
-    }
+    .radio-group { display: flex; gap: 14px; margin-top: 4px; }
 
     .info-section {
       margin-bottom: 14px;
@@ -709,7 +884,7 @@
     .drawer-backdrop.open { display: flex; }
 
     .drawer-panel {
-      width: 390px;
+      width: 395px;
       max-width: 94vw;
       height: 100%;
       background: var(--bg-surface);
@@ -740,18 +915,8 @@
     .setting-item:last-child { border-bottom: none; }
     .setting-desc { font-size: 12px; color: var(--text-light); margin-top: 3px; }
 
-    .preset-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 8px 0 10px 0;
-    }
-
-    .url-preview-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 6px;
-    }
+    .preset-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px 0; }
+    .url-preview-row { display: flex; gap: 6px; margin-top: 6px; }
 
     /* Toast */
     .toast-container {
@@ -775,7 +940,7 @@
       opacity: 0;
       transform: translateY(8px);
       transition: opacity 0.2s, transform 0.2s;
-      max-width: 340px;
+      max-width: 360px;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
   </style>
@@ -808,7 +973,27 @@
         <button class="btn" id="btn-open" title="Open a saved .json project file">Open File</button>
         <input type="file" id="file-open-input" accept=".json,application/json" style="display:none;" />
         <button class="btn" id="btn-save" title="Download a .json project file">Save File</button>
-        <button class="btn" id="btn-example" title="Load IB Physics Pendulum T² vs L example">Try Example Data</button>
+
+        <div class="dropdown-wrap">
+          <button class="btn" id="btn-examples" aria-haspopup="true" aria-expanded="false">
+            <span>Examples</span>
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="dropdown-menu" id="examples-menu" role="menu">
+            <button class="dropdown-item" data-example="pendulum-linear" role="menuitem">
+              <strong>Pendulum: T² vs L (Linear)</strong>
+              <span>Ready for Best / Max / Min lines &amp; gradient</span>
+            </button>
+            <button class="dropdown-item" data-example="pendulum-raw" role="menuitem">
+              <strong>Pendulum: T vs L (Needs Linearization)</strong>
+              <span>Try Y Transform → y² to linearize</span>
+            </button>
+            <button class="dropdown-item" data-example="inverse-square" role="menuitem">
+              <strong>Inverse-Square: I vs d (Non-Linear)</strong>
+              <span>Light intensity vs distance — try X → 1/x²</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="topbar-right">
@@ -839,6 +1024,13 @@
 
         <!-- TAB 1: DATA -->
         <section class="tab-content active" id="tab-data" role="tabpanel">
+          <!-- Input Mode Switch -->
+          <div class="segmented" role="group" aria-label="Data input mode">
+            <button type="button" class="seg-btn active" id="mode-standard">Standard (X, Y)</button>
+            <button type="button" class="seg-btn" id="mode-trials">Repeated Trials (Mean ± Half-Range)</button>
+          </div>
+
+          <!-- Uncertainty Modes -->
           <div class="section-card">
             <h2 class="section-title">Uncertainty Modes</h2>
             <div class="form-grid-2">
@@ -853,7 +1045,7 @@
                 <input type="text" id="unc-x-val" placeholder="e.g. 0.01" style="margin-top:4px;" />
               </div>
 
-              <div class="field">
+              <div class="field" id="unc-y-field">
                 <label for="unc-y-mode">Y Uncertainty (Δy)</label>
                 <select id="unc-y-mode">
                   <option value="none">None</option>
@@ -863,15 +1055,35 @@
                 </select>
                 <input type="text" id="unc-y-val" placeholder="e.g. 0.12" style="margin-top:4px;" />
               </div>
+
+              <div class="field" id="trials-floor-field" style="display:none;">
+                <label for="inp-trial-floor">Min Instrument ± (optional)</label>
+                <input type="text" id="inp-trial-floor" placeholder="e.g. 0.01" />
+                <span style="font-size:11px; color:var(--text-light);">Uses max(half-range, floor)</span>
+              </div>
             </div>
           </div>
 
+          <!-- Pasted Header One-Click Banner -->
+          <div class="paste-banner" id="paste-header-banner">
+            <span id="paste-header-text">Detected pasted headers.</span>
+            <div style="display:flex; gap:5px;">
+              <button type="button" class="btn btn-xs btn-primary" id="btn-apply-pasted-headers">Use as axis labels</button>
+              <button type="button" class="btn btn-xs" id="btn-dismiss-pasted-headers">&times;</button>
+            </div>
+          </div>
+
+          <!-- Table Toolbar -->
           <div class="table-toolbar">
-            <label class="checkbox-row" style="font-size:12px;">
-              <input type="checkbox" id="chk-pull-headers" checked />
-              <span>First pasted row is axis labels</span>
-            </label>
-            <button class="btn btn-sm" id="btn-add-row">+ Add Row</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" id="trials-controls" style="display:none;">
+              <button type="button" class="btn btn-xs" id="btn-add-trial">+ Trial</button>
+              <button type="button" class="btn btn-xs" id="btn-rem-trial">− Trial</button>
+              <button type="button" class="btn btn-xs btn-primary" id="btn-copy-means">Copy Means to Standard</button>
+            </div>
+            <div style="display:flex; gap:6px; margin-left:auto;">
+              <button type="button" class="btn btn-sm" id="btn-add-row">+ Add Row</button>
+              <button type="button" class="btn btn-sm" id="btn-clear-rows" title="Clear all rows">Clear</button>
+            </div>
           </div>
 
           <div class="data-table-wrap">
@@ -882,9 +1094,64 @@
           </div>
 
           <div id="data-status" class="status-banner"></div>
-          <p class="paste-hint">
+          <p class="paste-hint" id="paste-hint-text">
             Tip: Click any cell and paste 2–4 columns from Google Sheets or Excel. Use <strong>Tab</strong> / <strong>Shift+Tab</strong> and <strong>Enter</strong> to navigate.
           </p>
+
+          <!-- Pass 3: Axis Linearization / Transforms Panel -->
+          <div class="section-card" id="transforms-card" style="margin-top:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <h2 class="section-title" style="margin:0;">Axis Linearization (Transforms)</h2>
+              <button type="button" class="btn btn-xs" id="btn-reset-transforms" style="display:none;">Reset to Raw</button>
+            </div>
+            <div class="domain-pill" id="domain-error-pill"></div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="sel-tx">X Transform</label>
+                <select id="sel-tx">
+                  <option value="raw">Raw (x)</option>
+                  <option value="sq">x²</option>
+                  <option value="sqrt">√x</option>
+                  <option value="inv">1/x</option>
+                  <option value="invsq">1/x²</option>
+                  <option value="ln">ln(x)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sel-ty">Y Transform</label>
+                <select id="sel-ty">
+                  <option value="raw">Raw (y)</option>
+                  <option value="sq">y²</option>
+                  <option value="sqrt">√y</option>
+                  <option value="inv">1/y</option>
+                  <option value="invsq">1/y²</option>
+                  <option value="ln">ln(y)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="font-size:11.5px; color:var(--text-light); margin-top:6px;">
+              Error bars propagate via exact half-range: <code>Δf(v) = |f(v + Δv) − f(v − Δv)| / 2</code>.
+            </div>
+
+            <!-- Label Suggestion Bar -->
+            <div class="suggest-bar" id="label-suggest-bar">
+              <span id="label-suggest-text"></span>
+              <button type="button" class="btn btn-xs btn-primary" id="btn-apply-label-suggest">Apply</button>
+            </div>
+
+            <!-- Expandable Transformed Data Preview -->
+            <details class="transform-preview" id="transform-preview-details" style="display:none;">
+              <summary>Transformed Data Preview (X′, ΔX′, Y′, ΔY′)</summary>
+              <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+                <button type="button" class="btn btn-xs" id="btn-copy-tsv">Copy Transformed Table (TSV)</button>
+              </div>
+              <div class="data-table-wrap" style="margin-top:6px;">
+                <table class="data-table" id="transform-preview-table"></table>
+              </div>
+            </details>
+          </div>
         </section>
 
         <!-- TAB 2: AXES & LABELS -->
@@ -1001,6 +1268,44 @@
             <div id="summary-body" style="font-size:12.5px; color:var(--text-muted);">
               Enable both <strong>Max</strong> and <strong>Min</strong> lines to calculate half-range uncertainties (Δm, Δc).
             </div>
+            <div style="font-size:11px; color:var(--text-light); margin-top:7px;">
+              Note: Apply IB rounding rules (1–2 sig figs for uncertainties, matching decimal place for values) in your written report.
+            </div>
+          </div>
+
+          <!-- Pass 3: Gradient Triangle Overlay -->
+          <div class="section-card" style="margin-top:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+              <label class="checkbox-row" style="font-weight:600;">
+                <input type="checkbox" id="chk-triangle" />
+                <span>Show Gradient Triangle</span>
+              </label>
+              <select id="sel-tri-line" style="width:auto; padding:3px 7px; font-size:12px;">
+                <option value="best">Best Fit</option>
+                <option value="max">Max Line</option>
+                <option value="min">Min Line</option>
+              </select>
+            </div>
+            <div id="triangle-readout" style="font-size:12px; color:var(--text-muted);">
+              Toggle on to display rise-over-run (Δy / Δx) with draggable diamond vertices along the chosen line.
+            </div>
+          </div>
+
+          <!-- Pass 3: Exploratory Smooth-Curve Preview -->
+          <div class="curve-card" id="curve-card">
+            <div class="curve-badge">Exploratory Preview — Not for Linear Gradients</div>
+            <div class="field">
+              <label for="sel-curve">Smooth Curve Preview</label>
+              <select id="sel-curve">
+                <option value="none">Off</option>
+                <option value="quadratic">Quadratic (y = ax² + bx + c)</option>
+                <option value="power">Power Law (y = axᵇ)</option>
+                <option value="inverse">Inverse (y = a / x)</option>
+                <option value="invsq">Inverse Square (y = a / x²)</option>
+                <option value="exponential">Exponential (y = aeᵇˣ)</option>
+              </select>
+            </div>
+            <div id="curve-readout" style="font-size:12px; color:#4c1d95; margin-top:6px;"></div>
           </div>
 
           <!-- Optional Reference Auto-Fit (OLS) when enabled in Settings -->
@@ -1020,15 +1325,13 @@
           <div class="canvas-toolbar-left">
             <button class="btn btn-sm btn-primary" id="btn-copy-image-quick" title="Copy high-res PNG to clipboard">Copy Image</button>
             <button class="btn btn-sm" id="btn-autoscale-quick">Auto-Scale</button>
-            <label class="checkbox-row" style="font-size:12.5px; font-weight:500;">
-              <input type="checkbox" id="chk-origin-quick" checked />
-              <span>Include (0,0)</span>
-            </label>
+            <button class="btn btn-sm" id="btn-tri-quick" title="Toggle Gradient Triangle overlay">Gradient Triangle</button>
+            <button class="btn btn-sm" id="btn-reset-all-handles" title="Reset active line handles to neutral positions">Reset Handles</button>
           </div>
-          <div class="instruction-pill">Drag circular handles to position lines</div>
+          <div class="instruction-pill">Drag circular handles for lines · diamonds for triangle</div>
         </div>
 
-        <!-- Help Mode Coaching Strip (shown only when Help Mode is ON) -->
+        <!-- Help Mode Coaching Strip -->
         <div class="help-bar" id="help-bar" role="status"></div>
 
         <div class="graph-card" id="graph-container">
@@ -1048,7 +1351,7 @@
         <button class="icon-close-btn" data-close-modal="modal-new" aria-label="Close">&times;</button>
       </div>
       <p class="modal-body">
-        This will clear your current data table, axis labels, and manual line positions from this browser. Save a <code>.json</code> file first if you want to reopen this graph later.
+        This will clear your current data table, transforms, axis labels, and manual line positions from this browser. Save a <code>.json</code> file first if you want to reopen this graph later.
       </p>
       <div class="modal-actions">
         <button class="btn" data-close-modal="modal-new">Cancel</button>
@@ -1087,6 +1390,12 @@
             <span>Include Equation &amp; Gradient Summary Box (below plot)</span>
           </label>
         </div>
+        <div class="field">
+          <label class="checkbox-row" id="exp-tri-row">
+            <input type="checkbox" id="exp-include-triangle" checked />
+            <span>Include Gradient Triangle (when active)</span>
+          </label>
+        </div>
         <div class="field" style="margin-top:8px;">
           <label>PNG Background</label>
           <div class="radio-group">
@@ -1102,8 +1411,8 @@
         </div>
       </div>
 
-      <div style="font-size:12px; color:var(--text-light); margin-bottom:6px;" id="exp-meta-note">
-        Raster exports render at 2400 × 1560 px (~300 DPI). Drag handles, hit-feedback, and Auto-Fit reference lines are never exported.
+      <div style="font-size:12px; color:var(--text-light); margin-bottom:6px;">
+        Raster exports render at 2400px wide (~300 DPI). Drag handles, hit-feedback, exploratory curves, and Auto-Fit reference lines are never exported.
       </div>
 
       <div class="export-grid">
@@ -1119,7 +1428,7 @@
        MODAL: ABOUT / PRIVACY
        ========================================================================= -->
   <div class="modal-backdrop" id="modal-privacy" role="dialog" aria-modal="true" aria-labelledby="modal-privacy-title">
-    <div class="modal-box" style="max-width:520px;">
+    <div class="modal-box" style="max-width:530px;">
       <div class="modal-header">
         <h3 class="modal-title" id="modal-privacy-title">About PIBgrapher &amp; Privacy</h3>
         <button class="icon-close-btn" data-close-modal="modal-privacy" aria-label="Close">&times;</button>
@@ -1128,33 +1437,25 @@
       <div class="info-section">
         <h4>Privacy &amp; School IT Information</h4>
         <p>
-          PIBgrapher runs <strong>100% locally in your web browser</strong>. There are no student or teacher logins, no accounts, no analytics or tracking scripts, no ads, no external CDNs, and no external servers storing student data. It works offline once loaded.
+          PIBgrapher runs <strong>100% locally in your web browser</strong>. There are no student or teacher logins, no accounts, no analytics or tracking scripts, no ads, no external CDNs, and no external servers storing student data. It works completely offline once loaded or saved as a local <code>index.html</code> file.
         </p>
       </div>
 
       <div class="info-section">
         <h4>How Saving Works</h4>
         <p>
-          Your active graph is automatically backed up in this browser's <code>localStorage</code> so accidental refreshes do not lose work. Use <strong>Save File</strong> to download a small <code>.json</code> project file that you can store in Google Drive or Google Classroom and reopen on any device via <strong>Open File</strong>.
+          Your active graph is automatically backed up in this browser's <code>localStorage</code>. Use <strong>Save File</strong> to download a portable <code>.json</code> project file (compatible with Google Drive &amp; Google Classroom) and reopen it anytime via <strong>Open File</strong>.
         </p>
       </div>
 
       <div class="info-section">
-        <h4>IB Physics Uncertainty Formulas</h4>
+        <h4>IB Physics Formulas Used</h4>
         <div>
           <span class="formula-pill">Δm = |m_max − m_min| / 2</span>
           <span class="formula-pill">Δc = |c_max − c_min| / 2</span>
-          <span class="formula-pill">% unc = (Δm / |m|) × 100%</span>
+          <span class="formula-pill">Δy_trials = (max − min) / 2</span>
+          <span class="formula-pill">Δf(v) = |f(v + Δv) − f(v − Δv)| / 2</span>
         </div>
-      </div>
-
-      <div class="info-section">
-        <h4>Quick Tips</h4>
-        <ul>
-          <li>Paste 2–4 columns directly from Google Sheets or Excel into any table cell.</li>
-          <li>Use <strong>Tab</strong> / <strong>Shift+Tab</strong> and <strong>Enter</strong> to move smoothly through the table.</li>
-          <li>Drag the circular handles on the graph to place Best Fit, Max, and Min lines manually.</li>
-        </ul>
       </div>
 
       <div class="modal-actions" style="margin-top:14px;">
@@ -1179,7 +1480,7 @@
             <input type="checkbox" id="set-help-mode" />
             <span>Help Mode (IB Coaching Nudges)</span>
           </label>
-          <div class="setting-desc">Shows live tips above the graph for missing units, titles, or lines missing error-bar boxes.</div>
+          <div class="setting-desc">Shows live tips above the graph for missing units, titles, missed error bars, triangle span &lt; 50%, or transform domain errors.</div>
         </div>
 
         <div class="setting-item">
@@ -1203,7 +1504,7 @@
             <input type="checkbox" id="set-nonlinear" checked />
             <span>Non-Linear Tools</span>
           </label>
-          <div class="setting-desc">Axis transforms arrive in Pass 3 — toggle and URL preset are ready now.</div>
+          <div class="setting-desc">Shows Axis Linearization transforms and the Exploratory Smooth-Curve Preview.</div>
         </div>
 
         <div class="setting-item">
@@ -1221,13 +1522,14 @@
             <div class="field">
               <label for="set-prec-mode">Display Precision</label>
               <select id="set-prec-mode">
-                <option value="sig">Significant Figures</option>
-                <option value="dec">Decimal Places</option>
+                <option value="sf">Significant Figures</option>
+                <option value="dp">Decimal Places</option>
               </select>
             </div>
             <div class="field">
               <label for="set-prec-val">Digits</label>
               <select id="set-prec-val">
+                <option value="1">1</option>
                 <option value="2">2</option>
                 <option value="3" selected>3</option>
                 <option value="4">4</option>
@@ -1242,7 +1544,7 @@
         <div class="section-card" style="margin-top:16px;">
           <h4 class="section-title">Shareable Teacher URL Presets</h4>
           <div class="setting-desc" style="margin-top:0;">
-            Click a classroom preset or customize toggles above, then copy the link to share with students (no logins needed).
+            Click a preset or customize toggles above, then copy the link to share with students (no logins needed).
           </div>
           <div class="preset-btns">
             <button class="btn btn-sm" id="preset-intro">Intro Linear Lesson</button>
@@ -1263,7 +1565,7 @@
 
   <script>
     /* =========================================================================
-       PIBgrapher — Pass 2 (Single-File, Zero-Dependency IB Physics Grapher)
+       PIBgrapher — Pass 3 (Complete, Production-Ready, Zero-Dependency)
        Plain Vanilla JS + Native SVG + Pure-JS Vector PDF 1.4 Generator
        ========================================================================= */
     (function () {
@@ -1272,13 +1574,23 @@
       // -----------------------------------------------------------------------
       // CONSTANTS
       // -----------------------------------------------------------------------
-      const STORAGE_KEY = 'pibgrapher_state_v2';
+      const STORAGE_KEY = 'pibgrapher_state_v3';
+      const LEGACY_STORAGE_KEY = 'pibgrapher_state_v2';
       const SYMBOLS = ['²', '³', '⁻¹', '⁻²', 'Δ', '±', 'μ', 'θ', 'Ω', '√', 'π'];
 
       const LINE_META = {
-        best: { label: 'Best Fit', color: '#1e3a8a', rgb: [0.118, 0.227, 0.541], dash: '',        pdfDash: '[] 0 d',          width: 2.4 },
+        best: { label: 'Best Fit', color: '#1e3a5f', rgb: [0.118, 0.227, 0.373], dash: '',        pdfDash: '[] 0 d',          width: 2.4 },
         max:  { label: 'Max Line', color: '#b91c1c', rgb: [0.725, 0.110, 0.110], dash: '8 5',     pdfDash: '[6 4] 0 d',       width: 2.1 },
         min:  { label: 'Min Line', color: '#0f766e', rgb: [0.059, 0.463, 0.431], dash: '2.5 4.5', pdfDash: '[1.8 3.5] 0 d',   width: 2.2 }
+      };
+
+      const TRANSFORM_META = {
+        raw:   { name: 'Raw',  fn: (v) => v },
+        sq:    { name: 'v²',   fn: (v) => v * v },
+        sqrt:  { name: '√v',   fn: (v) => Math.sqrt(v) },
+        inv:   { name: '1/v',  fn: (v) => 1 / v },
+        invsq: { name: '1/v²', fn: (v) => 1 / (v * v) },
+        ln:    { name: 'ln(v)',fn: (v) => Math.log(v) }
       };
 
       let nextRowId = 1;
@@ -1288,14 +1600,21 @@
       // APPLICATION STATE
       // -----------------------------------------------------------------------
       const state = {
+        inputMode: 'standard',  // 'standard' | 'trials'
         rows: [],
+        trialCount: 3,
+        trialRows: [],
+        trialMinUnc: '',
         unc: {
           xMode: 'constant',
           xVal: '0.01',
           yMode: 'perRow',
           yVal: '0.12'
         },
-        pullHeaderOnPaste: true,
+        transforms: {
+          x: 'raw',
+          y: 'raw'
+        },
         axes: {
           title: '',
           xLabel: '',
@@ -1312,21 +1631,32 @@
           max:  { active: false, p1: null, p2: null },
           min:  { active: false, p1: null, p2: null }
         },
+        triangle: {
+          active: false,
+          lineKey: 'best',
+          t1: 0.2,
+          t2: 0.8
+        },
+        curve: {
+          type: 'none' // 'none'|'quadratic'|'power'|'inverse'|'invsq'|'exponential'
+        },
         settings: {
           helpMode: false,
           autoFit: false,
           hitFeedback: true,
           nonLinearTools: true,
           gridStyle: 'major',     // 'major' | 'minor'
-          precisionMode: 'sig',   // 'sig' | 'dec'
-          precisionVal: 3         // 2..5
+          precisionMode: 'sf',    // 'sf' | 'dp'
+          precisionVal: 3         // 1..5
         },
         exportOpts: {
           includeLegend: true,
           includeSummary: false,
-          pngBg: 'white'          // 'white' | 'transparent'
+          includeTriangle: true,
+          pngBg: 'white'
         },
-        drag: null,
+        pastedHeaders: null,
+        drag: null,               // { kind: 'line'|'tri', lineKey, handleIdx, pointerId }
         lastFocusedInput: null,
         svgSize: { width: 800, height: 520 },
         currentBounds: { xMin: 0, xMax: 10, yMin: 0, yMax: 10 },
@@ -1342,7 +1672,8 @@
         btnOpen: document.getElementById('btn-open'),
         fileOpenInput: document.getElementById('file-open-input'),
         btnSave: document.getElementById('btn-save'),
-        btnExample: document.getElementById('btn-example'),
+        btnExamples: document.getElementById('btn-examples'),
+        examplesMenu: document.getElementById('examples-menu'),
         btnSettings: document.getElementById('btn-settings'),
         btnPrivacy: document.getElementById('btn-privacy'),
         btnExport: document.getElementById('btn-export'),
@@ -1350,25 +1681,48 @@
         tabBtns: document.querySelectorAll('.tab-btn'),
         tabContents: document.querySelectorAll('.tab-content'),
 
+        modeStandard: document.getElementById('mode-standard'),
+        modeTrials: document.getElementById('mode-trials'),
         uncXMode: document.getElementById('unc-x-mode'),
         uncXVal: document.getElementById('unc-x-val'),
+        uncYField: document.getElementById('unc-y-field'),
         uncYMode: document.getElementById('unc-y-mode'),
         uncYVal: document.getElementById('unc-y-val'),
-        chkPullHeaders: document.getElementById('chk-pull-headers'),
+        trialsFloorField: document.getElementById('trials-floor-field'),
+        inpTrialFloor: document.getElementById('inp-trial-floor'),
+        pasteHeaderBanner: document.getElementById('paste-header-banner'),
+        pasteHeaderText: document.getElementById('paste-header-text'),
+        btnApplyPastedHeaders: document.getElementById('btn-apply-pasted-headers'),
+        btnDismissPastedHeaders: document.getElementById('btn-dismiss-pasted-headers'),
+        trialsControls: document.getElementById('trials-controls'),
+        btnAddTrial: document.getElementById('btn-add-trial'),
+        btnRemTrial: document.getElementById('btn-rem-trial'),
+        btnCopyMeans: document.getElementById('btn-copy-means'),
         btnAddRow: document.getElementById('btn-add-row'),
+        btnClearRows: document.getElementById('btn-clear-rows'),
         dataThead: document.getElementById('data-thead'),
         dataTbody: document.getElementById('data-tbody'),
         dataStatus: document.getElementById('data-status'),
+        pasteHintText: document.getElementById('paste-hint-text'),
+
+        transformsCard: document.getElementById('transforms-card'),
+        btnResetTransforms: document.getElementById('btn-reset-transforms'),
+        domainErrorPill: document.getElementById('domain-error-pill'),
+        selTx: document.getElementById('sel-tx'),
+        selTy: document.getElementById('sel-ty'),
+        labelSuggestBar: document.getElementById('label-suggest-bar'),
+        labelSuggestText: document.getElementById('label-suggest-text'),
+        btnApplyLabelSuggest: document.getElementById('btn-apply-label-suggest'),
+        transformPreviewDetails: document.getElementById('transform-preview-details'),
+        transformPreviewTable: document.getElementById('transform-preview-table'),
+        btnCopyTsv: document.getElementById('btn-copy-tsv'),
 
         inpTitle: document.getElementById('inp-title'),
         inpXLabel: document.getElementById('inp-xlabel'),
         inpYLabel: document.getElementById('inp-ylabel'),
         symbolStrip: document.getElementById('symbol-strip'),
         chkOrigin: document.getElementById('chk-origin'),
-        chkOriginQuick: document.getElementById('chk-origin-quick'),
         chkAutoScale: document.getElementById('chk-autoscale'),
-        btnAutoScaleQuick: document.getElementById('btn-autoscale-quick'),
-        btnCopyImageQuick: document.getElementById('btn-copy-image-quick'),
         inpXMin: document.getElementById('inp-xmin'),
         inpXMax: document.getElementById('inp-xmax'),
         inpYMin: document.getElementById('inp-ymin'),
@@ -1389,9 +1743,22 @@
         cardMin: document.getElementById('card-min'),
         summaryBody: document.getElementById('summary-body'),
         btnCopyResults: document.getElementById('btn-copy-results'),
+
+        chkTriangle: document.getElementById('chk-triangle'),
+        selTriLine: document.getElementById('sel-tri-line'),
+        triangleReadout: document.getElementById('triangle-readout'),
+
+        curveCard: document.getElementById('curve-card'),
+        selCurve: document.getElementById('sel-curve'),
+        curveReadout: document.getElementById('curve-readout'),
+
         autofitBox: document.getElementById('autofit-box'),
         autofitBody: document.getElementById('autofit-body'),
 
+        btnCopyImageQuick: document.getElementById('btn-copy-image-quick'),
+        btnAutoScaleQuick: document.getElementById('btn-autoscale-quick'),
+        btnTriQuick: document.getElementById('btn-tri-quick'),
+        btnResetAllHandles: document.getElementById('btn-reset-all-handles'),
         helpBar: document.getElementById('help-bar'),
         graphContainer: document.getElementById('graph-container'),
         graphSvg: document.getElementById('graph-svg'),
@@ -1404,7 +1771,7 @@
         expFilename: document.getElementById('exp-filename'),
         expIncludeLegend: document.getElementById('exp-include-legend'),
         expIncludeSummary: document.getElementById('exp-include-summary'),
-        expMetaNote: document.getElementById('exp-meta-note'),
+        expIncludeTriangle: document.getElementById('exp-include-triangle'),
         btnDlPng: document.getElementById('btn-dl-png'),
         btnDlJpg: document.getElementById('btn-dl-jpg'),
         btnDlPdf: document.getElementById('btn-dl-pdf'),
@@ -1431,7 +1798,7 @@
       };
 
       // -----------------------------------------------------------------------
-      // UTILITIES: TOAST, CLIPBOARD, NUMBER FORMATTING
+      // UTILITIES: TOAST, CLIPBOARD, FORMATTING
       // -----------------------------------------------------------------------
       function showToast(message) {
         const t = document.createElement('div');
@@ -1442,7 +1809,7 @@
         setTimeout(() => {
           t.classList.remove('show');
           setTimeout(() => t.remove(), 220);
-        }, 2900);
+        }, 3000);
       }
 
       function copyTextToClipboard(text, successMsg) {
@@ -1483,22 +1850,22 @@
       function formatNum(val) {
         if (!Number.isFinite(val)) return '—';
         const mode = state.settings.precisionMode;
-        const p = Math.max(2, Math.min(5, Number(state.settings.precisionVal) || 3));
+        const p = Math.max(1, Math.min(5, Number(state.settings.precisionVal) || 3));
         if (Math.abs(val) < 1e-12) {
-          return mode === 'dec' ? (0).toFixed(p) : '0';
+          return mode === 'dp' ? (0).toFixed(p) : '0';
         }
-        if (mode === 'dec') {
+        if (mode === 'dp') {
           if (Math.abs(val) >= 1e6 || Math.abs(val) < 1e-4) {
             return val.toExponential(p).replace('e+', '×10^').replace('e', '×10^');
           }
           return val.toFixed(p);
         }
-        // Significant figures
+        const sf = Math.max(2, p);
         const abs = Math.abs(val);
         if (abs >= 1e5 || abs < 1e-3) {
-          return val.toExponential(p - 1).replace('e+', '×10^').replace('e', '×10^');
+          return val.toExponential(sf - 1).replace('e+', '×10^').replace('e', '×10^');
         }
-        return Number(val.toPrecision(p)).toString();
+        return Number(val.toPrecision(sf)).toString();
       }
 
       function formatTick(val) {
@@ -1537,68 +1904,211 @@
       }
 
       // -----------------------------------------------------------------------
-      // DATA PARSING, OLS AUTO-FIT & LINE MATH
+      // AXIS LINEARIZATION: TRANSFORM + EXACT HALF-RANGE ERROR PROPAGATION
       // -----------------------------------------------------------------------
+      function applyTransform(val, dv, tType) {
+        if (tType === 'raw') return { ok: true, val, dv };
+        const lo = val - dv;
+        const hi = val + dv;
+
+        if (tType === 'ln') {
+          if (val <= 0) return { ok: false, reason: 'ln requires value > 0' };
+          if (dv > 0 && lo <= 0) return { ok: false, reason: 'ln error bar reaches ≤ 0' };
+        } else if (tType === 'sqrt') {
+          if (val < 0) return { ok: false, reason: '√ requires value ≥ 0' };
+          if (dv > 0 && lo < 0) return { ok: false, reason: '√ error bar reaches < 0' };
+        } else if (tType === 'inv' || tType === 'invsq') {
+          if (Math.abs(val) < 1e-15) return { ok: false, reason: 'Division by zero' };
+          if (dv > 0 && lo <= 0 && hi >= 0) return { ok: false, reason: 'Error bar crosses 0 (divide by zero)' };
+        }
+
+        const fn = TRANSFORM_META[tType].fn;
+        const tVal = fn(val);
+        let tDv = 0;
+        if (dv > 0) {
+          const fHi = fn(hi);
+          const fLo = fn(lo);
+          tDv = Math.abs(fHi - fLo) / 2;
+        }
+        if (!Number.isFinite(tVal) || !Number.isFinite(tDv)) {
+          return { ok: false, reason: 'Result is not finite' };
+        }
+        return { ok: true, val: tVal, dv: tDv };
+      }
+
+      function suggestTransformedLabel(rawLabel, tType, axisChar) {
+        if (tType === 'raw') return null;
+        const base = (rawLabel || '').trim();
+        let namePart = axisChar, unitPart = '';
+        if (base.includes('/')) {
+          const parts = base.split('/');
+          namePart = parts[0].trim();
+          unitPart = parts.slice(1).join('/').trim();
+        } else if (base) {
+          namePart = base;
+        }
+
+        const symMatch = namePart.match(/,\s*([^\s,]+)$/);
+        const sym = symMatch ? symMatch[1] : namePart;
+
+        const fmtSym = {
+          sq: `${sym}²`,
+          sqrt: `√(${sym})`,
+          inv: `1 / ${sym}`,
+          invsq: `1 / ${sym}²`,
+          ln: `ln(${sym})`
+        }[tType];
+
+        if (!unitPart) return fmtSym;
+        if (tType === 'ln') return `${fmtSym}`;
+        const fmtUnit = {
+          sq: `${unitPart}²`,
+          sqrt: `${unitPart}^(1/2)`,
+          inv: `${unitPart}⁻¹`,
+          invsq: `${unitPart}⁻²`
+        }[tType];
+        return `${fmtSym} / ${fmtUnit}`;
+      }
+
+      // -----------------------------------------------------------------------
+      // DATA PARSING (STANDARD & REPEATED TRIALS + TRANSFORMS)
+      // -----------------------------------------------------------------------
+      function computeTrialRowStats(tRow) {
+        const floorOk = state.trialMinUnc.trim() === '' || (isStrictNumeric(state.trialMinUnc) && Number(state.trialMinUnc) >= 0);
+        const floorVal = floorOk && isStrictNumeric(state.trialMinUnc) ? Number(state.trialMinUnc) : 0;
+
+        const nums = [];
+        let invalidTrial = false;
+        for (let i = 0; i < state.trialCount; i++) {
+          const s = (tRow.trials[i] || '').trim();
+          if (s === '') continue;
+          if (!isStrictNumeric(s)) invalidTrial = true;
+          else nums.push(Number(s));
+        }
+        if (nums.length === 0 || invalidTrial) {
+          return { valid: false, invalidTrial, count: nums.length };
+        }
+        const sum = nums.reduce((a, b) => a + b, 0);
+        const mean = sum / nums.length;
+        const halfRange = (Math.max(...nums) - Math.min(...nums)) / 2;
+        const dy = Math.max(halfRange, floorVal);
+        return { valid: true, mean, dy, count: nums.length };
+      }
+
       function getParsedData() {
         const validPoints = [];
+        const rowErrorsMap = new Map();
         let invalidCellCount = 0;
+        let domainErrorCount = 0;
 
         const xValOk = state.unc.xMode === 'none' || state.unc.xMode === 'perRow' ||
           state.unc.xVal.trim() === '' || (isStrictNumeric(state.unc.xVal) && Number(state.unc.xVal) >= 0);
         const yValOk = state.unc.yMode === 'none' || state.unc.yMode === 'perRow' ||
           state.unc.yVal.trim() === '' || (isStrictNumeric(state.unc.yVal) && Number(state.unc.yVal) >= 0);
+        const floorOk = state.trialMinUnc.trim() === '' || (isStrictNumeric(state.trialMinUnc) && Number(state.trialMinUnc) >= 0);
 
         els.uncXVal.classList.toggle('invalid', !xValOk);
         els.uncYVal.classList.toggle('invalid', !yValOk);
+        els.inpTrialFloor.classList.toggle('invalid', !floorOk);
 
         const xConst = xValOk && isStrictNumeric(state.unc.xVal) ? Number(state.unc.xVal) : 0;
         const yConst = yValOk && isStrictNumeric(state.unc.yVal) ? Number(state.unc.yVal) : 0;
 
-        for (const row of state.rows) {
-          const xStr = (row.x || '').trim();
-          const yStr = (row.y || '').trim();
-          const dxStr = (row.dx || '').trim();
-          const dyStr = (row.dy || '').trim();
+        const activeTx = state.settings.nonLinearTools ? state.transforms.x : 'raw';
+        const activeTy = state.settings.nonLinearTools ? state.transforms.y : 'raw';
 
-          if (xStr === '' && yStr === '' && dxStr === '' && dyStr === '') continue;
+        if (state.inputMode === 'standard') {
+          for (const row of state.rows) {
+            const xStr = (row.x || '').trim();
+            const yStr = (row.y || '').trim();
+            const dxStr = (row.dx || '').trim();
+            const dyStr = (row.dy || '').trim();
+            if (xStr === '' && yStr === '' && dxStr === '' && dyStr === '') continue;
 
-          const xOk = isStrictNumeric(xStr);
-          const yOk = isStrictNumeric(yStr);
-          const dxOk = state.unc.xMode !== 'perRow' || dxStr === '' || (isStrictNumeric(dxStr) && Number(dxStr) >= 0);
-          const dyOk = state.unc.yMode !== 'perRow' || dyStr === '' || (isStrictNumeric(dyStr) && Number(dyStr) >= 0);
+            const xOk = isStrictNumeric(xStr);
+            const yOk = isStrictNumeric(yStr);
+            const dxOk = state.unc.xMode !== 'perRow' || dxStr === '' || (isStrictNumeric(dxStr) && Number(dxStr) >= 0);
+            const dyOk = state.unc.yMode !== 'perRow' || dyStr === '' || (isStrictNumeric(dyStr) && Number(dyStr) >= 0);
 
-          if (!xOk && xStr !== '') invalidCellCount++;
-          if (!yOk && yStr !== '') invalidCellCount++;
-          if (!dxOk) invalidCellCount++;
-          if (!dyOk) invalidCellCount++;
+            if (!xOk && xStr !== '') invalidCellCount++;
+            if (!yOk && yStr !== '') invalidCellCount++;
+            if (!dxOk) invalidCellCount++;
+            if (!dyOk) invalidCellCount++;
 
-          if (xOk && yOk && dxOk && dyOk) {
-            const x = Number(xStr);
-            const y = Number(yStr);
-            let dx = 0;
-            if (state.unc.xMode === 'constant') dx = xConst;
-            else if (state.unc.xMode === 'perRow') dx = dxStr === '' ? 0 : Number(dxStr);
-            else if (state.unc.xMode === 'percent') dx = Math.abs(x) * (xConst / 100);
+            if (xOk && yOk && dxOk && dyOk) {
+              const rx = Number(xStr), ry = Number(yStr);
+              let rdx = 0;
+              if (state.unc.xMode === 'constant') rdx = xConst;
+              else if (state.unc.xMode === 'perRow') rdx = dxStr === '' ? 0 : Number(dxStr);
+              else if (state.unc.xMode === 'percent') rdx = Math.abs(rx) * (xConst / 100);
 
-            let dy = 0;
-            if (state.unc.yMode === 'constant') dy = yConst;
-            else if (state.unc.yMode === 'perRow') dy = dyStr === '' ? 0 : Number(dyStr);
-            else if (state.unc.yMode === 'percent') dy = Math.abs(y) * (yConst / 100);
+              let rdy = 0;
+              if (state.unc.yMode === 'constant') rdy = yConst;
+              else if (state.unc.yMode === 'perRow') rdy = dyStr === '' ? 0 : Number(dyStr);
+              else if (state.unc.yMode === 'percent') rdy = Math.abs(ry) * (yConst / 100);
 
-            validPoints.push({ id: row.id, x, y, dx, dy });
+              const txRes = applyTransform(rx, rdx, activeTx);
+              const tyRes = applyTransform(ry, rdy, activeTy);
+              if (!txRes.ok || !tyRes.ok) {
+                domainErrorCount++;
+                const msgs = [];
+                if (!txRes.ok) msgs.push(`X: ${txRes.reason}`);
+                if (!tyRes.ok) msgs.push(`Y: ${tyRes.reason}`);
+                rowErrorsMap.set(row.id, msgs.join('; '));
+              } else {
+                validPoints.push({ id: row.id, x: txRes.val, dx: txRes.dv, y: tyRes.val, dy: tyRes.dv });
+              }
+            }
+          }
+        } else {
+          // Repeated Trials Mode
+          for (const row of state.trialRows) {
+            const xStr = (row.x || '').trim();
+            const dxStr = (row.dx || '').trim();
+            const hasAnyTrial = row.trials.slice(0, state.trialCount).some(s => (s || '').trim() !== '');
+            if (xStr === '' && dxStr === '' && !hasAnyTrial) continue;
+
+            const xOk = isStrictNumeric(xStr);
+            const dxOk = state.unc.xMode !== 'perRow' || dxStr === '' || (isStrictNumeric(dxStr) && Number(dxStr) >= 0);
+            const tStats = computeTrialRowStats(row);
+
+            if (!xOk && xStr !== '') invalidCellCount++;
+            if (!dxOk) invalidCellCount++;
+            if (tStats.invalidTrial) invalidCellCount++;
+
+            if (xOk && dxOk && tStats.valid) {
+              const rx = Number(xStr), ry = tStats.mean, rdy = tStats.dy;
+              let rdx = 0;
+              if (state.unc.xMode === 'constant') rdx = xConst;
+              else if (state.unc.xMode === 'perRow') rdx = dxStr === '' ? 0 : Number(dxStr);
+              else if (state.unc.xMode === 'percent') rdx = Math.abs(rx) * (xConst / 100);
+
+              const txRes = applyTransform(rx, rdx, activeTx);
+              const tyRes = applyTransform(ry, rdy, activeTy);
+              if (!txRes.ok || !tyRes.ok) {
+                domainErrorCount++;
+                const msgs = [];
+                if (!txRes.ok) msgs.push(`X: ${txRes.reason}`);
+                if (!tyRes.ok) msgs.push(`Y: ${tyRes.reason}`);
+                rowErrorsMap.set(row.id, msgs.join('; '));
+              } else {
+                validPoints.push({ id: row.id, x: txRes.val, dx: txRes.dv, y: tyRes.val, dy: tyRes.dv });
+              }
+            }
           }
         }
-        return { validPoints, invalidCellCount };
+
+        return { validPoints, invalidCellCount, domainErrorCount, rowErrorsMap, activeTx, activeTy };
       }
 
+      // -----------------------------------------------------------------------
+      // MATH: OLS, MANUAL LINES, GRADIENT TRIANGLE, EXPLORATORY CURVE FITS
+      // -----------------------------------------------------------------------
       function computeOLS(points) {
         if (points.length < 2) return null;
         const n = points.length;
         let sx = 0, sy = 0, sxx = 0, sxy = 0;
-        for (const p of points) {
-          sx += p.x; sy += p.y;
-          sxx += p.x * p.x; sxy += p.x * p.y;
-        }
+        for (const p of points) { sx += p.x; sy += p.y; sxx += p.x * p.x; sxy += p.x * p.y; }
         const denom = n * sxx - sx * sx;
         if (Math.abs(denom) < 1e-14) return null;
         const m = (n * sxy - sx * sy) / denom;
@@ -1606,9 +2116,8 @@
         const yMean = sy / n;
         let ssTot = 0, ssRes = 0;
         for (const p of points) {
-          const pred = m * p.x + c;
           ssTot += (p.y - yMean) ** 2;
-          ssRes += (p.y - pred) ** 2;
+          ssRes += (p.y - (m * p.x + c)) ** 2;
         }
         const r2 = ssTot < 1e-14 ? 1 : Math.max(0, 1 - ssRes / ssTot);
         return { m, c, r2 };
@@ -1630,7 +2139,6 @@
         const xL = pt.x - pt.dx, xR = pt.x + pt.dx;
         const yB = pt.y - pt.dy, yT = pt.y + pt.dy;
         if (stats.vertical) return line.p1.x < xL || line.p1.x > xR;
-
         const corners = [[xL, yB], [xL, yT], [xR, yB], [xR, yT]];
         let minVal = Infinity, maxVal = -Infinity;
         for (const [cx, cy] of corners) {
@@ -1639,6 +2147,132 @@
           if (v > maxVal) maxVal = v;
         }
         return minVal > 1e-12 || maxVal < -1e-12;
+      }
+
+      function getActiveTriangleInfo() {
+        if (!state.triangle.active) return null;
+        let key = state.triangle.lineKey;
+        if (!state.lines[key] || !state.lines[key].active) {
+          key = ['best', 'max', 'min'].find(k => state.lines[k].active);
+          if (!key) return null;
+          state.triangle.lineKey = key;
+        }
+        const line = state.lines[key];
+        if (!line.p1 || !line.p2) return null;
+        const t1 = Math.max(0.02, Math.min(0.98, state.triangle.t1));
+        const t2 = Math.max(0.02, Math.min(0.98, state.triangle.t2));
+        const a = {
+          x: line.p1.x + t1 * (line.p2.x - line.p1.x),
+          y: line.p1.y + t1 * (line.p2.y - line.p1.y)
+        };
+        const b = {
+          x: line.p1.x + t2 * (line.p2.x - line.p1.x),
+          y: line.p1.y + t2 * (line.p2.y - line.p1.y)
+        };
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const spanPct = Math.abs(t2 - t1) * 100;
+        const grad = Math.abs(dx) > 1e-12 ? dy / dx : Infinity;
+        return { lineKey: key, a, b, dx, dy, grad, spanPct, t1, t2 };
+      }
+
+      // Exploratory Smooth Curve Fit (Least Squares)
+      function solveLinear3x3(A, B) {
+        const M = A.map((row, i) => [...row, B[i]]);
+        for (let col = 0; col < 3; col++) {
+          let pivot = col;
+          for (let r = col + 1; r < 3; r++) {
+            if (Math.abs(M[r][col]) > Math.abs(M[pivot][col])) pivot = r;
+          }
+          if (Math.abs(M[pivot][col]) < 1e-14) return null;
+          [M[col], M[pivot]] = [M[pivot], M[col]];
+          const div = M[col][col];
+          for (let j = col; j < 4; j++) M[col][j] /= div;
+          for (let r = 0; r < 3; r++) {
+            if (r === col) continue;
+            const factor = M[r][col];
+            for (let j = col; j < 4; j++) M[r][j] -= factor * M[col][j];
+          }
+        }
+        return [M[0][3], M[1][3], M[2][3]];
+      }
+
+      function computeExploratoryCurve(points, type) {
+        if (!state.settings.nonLinearTools || type === 'none' || points.length < 2) return null;
+
+        if (type === 'quadratic') {
+          if (points.length < 3) return { error: 'Need at least 3 points for a quadratic curve.' };
+          let s0 = points.length, s1 = 0, s2 = 0, s3 = 0, s4 = 0, sy = 0, sxy = 0, sx2y = 0;
+          for (const p of points) {
+            const x = p.x, x2 = x * x;
+            s1 += x; s2 += x2; s3 += x2 * x; s4 += x2 * x2;
+            sy += p.y; sxy += x * p.y; sx2y += x2 * p.y;
+          }
+          const sol = solveLinear3x3([[s4, s3, s2], [s3, s2, s1], [s2, s1, s0]], [sx2y, sxy, sy]);
+          if (!sol) return { error: 'Points are collinear or degenerate for quadratic fit.' };
+          const [a, b, c] = sol;
+          return {
+            fn: (x) => a * x * x + b * x + c,
+            eq: `y = ${formatNum(a)}x² + ${formatNum(b)}x + ${formatNum(c)}`,
+            tip: 'IB Linearization Tip: For y ∝ x², try setting X Transform to x².'
+          };
+        }
+
+        if (type === 'power') {
+          const pos = points.filter(p => p.x > 0 && p.y > 0);
+          if (pos.length < 2) return { error: 'Power law preview requires ≥ 2 points with x > 0 and y > 0.' };
+          const ols = computeOLS(pos.map(p => ({ x: Math.log(p.x), y: Math.log(p.y) })));
+          if (!ols) return { error: 'Cannot fit power law to these points.' };
+          const a = Math.exp(ols.c), b = ols.m;
+          return {
+            fn: (x) => (x > 0 ? a * Math.pow(x, b) : NaN),
+            eq: `y = ${formatNum(a)} · x^(${formatNum(b)})`,
+            tip: 'IB Linearization Tip: Plot ln(y) vs ln(x) to find the exponent b as the gradient, or try x² / √x / 1/x.'
+          };
+        }
+
+        if (type === 'inverse') {
+          const valid = points.filter(p => Math.abs(p.x) > 1e-12);
+          if (valid.length < 2) return { error: 'Inverse preview requires ≥ 2 points with x ≠ 0.' };
+          let num = 0, den = 0;
+          for (const p of valid) { const u = 1 / p.x; num += u * p.y; den += u * u; }
+          if (den < 1e-15) return { error: 'Cannot fit inverse curve.' };
+          const a = num / den;
+          return {
+            fn: (x) => (Math.abs(x) > 1e-9 ? a / x : NaN),
+            eq: `y = ${formatNum(a)} / x`,
+            tip: 'IB Linearization Tip: Set X Transform to 1/x to test y ∝ 1/x.'
+          };
+        }
+
+        if (type === 'invsq') {
+          const valid = points.filter(p => Math.abs(p.x) > 1e-12);
+          if (valid.length < 2) return { error: 'Inverse-square preview requires ≥ 2 points with x ≠ 0.' };
+          let num = 0, den = 0;
+          for (const p of valid) { const u = 1 / (p.x * p.x); num += u * p.y; den += u * u; }
+          if (den < 1e-15) return { error: 'Cannot fit inverse-square curve.' };
+          const a = num / den;
+          return {
+            fn: (x) => (Math.abs(x) > 1e-9 ? a / (x * x) : NaN),
+            eq: `y = ${formatNum(a)} / x²`,
+            tip: 'IB Linearization Tip: Set X Transform to 1/x² to test an inverse-square law.'
+          };
+        }
+
+        if (type === 'exponential') {
+          const pos = points.filter(p => p.y > 0);
+          if (pos.length < 2) return { error: 'Exponential preview requires ≥ 2 points with y > 0.' };
+          const ols = computeOLS(pos.map(p => ({ x: p.x, y: Math.log(p.y) })));
+          if (!ols) return { error: 'Cannot fit exponential curve.' };
+          const a = Math.exp(ols.c), b = ols.m;
+          return {
+            fn: (x) => a * Math.exp(b * x),
+            eq: `y = ${formatNum(a)} · e^(${formatNum(b)}x)`,
+            tip: 'IB Linearization Tip: Set Y Transform to ln(y) to linearize an exponential relationship.'
+          };
+        }
+
+        return null;
       }
 
       function computeBounds(points) {
@@ -1694,7 +2328,7 @@
           const sorted = [...points].sort((a, c) => a.x - c.x);
           const first = sorted[0], last = sorted[sorted.length - 1];
           x1 = first.x; x2 = last.x;
-          if (x1 === x2) {
+          if (Math.abs(x2 - x1) < 1e-12) {
             x1 = b.xMin + (b.xMax - b.xMin) * 0.15;
             x2 = b.xMin + (b.xMax - b.xMin) * 0.85;
           }
@@ -1717,8 +2351,21 @@
         return { p1: { x: x1, y: y1 }, p2: { x: x2, y: y2 } };
       }
 
+      function resetActiveHandlesNeutral(points) {
+        let count = 0;
+        ['best', 'max', 'min'].forEach(k => {
+          if (state.lines[k].active) {
+            const def = getDefaultHandles(k, points);
+            state.lines[k].p1 = def.p1;
+            state.lines[k].p2 = def.p2;
+            count++;
+          }
+        });
+        return count;
+      }
+
       // -----------------------------------------------------------------------
-      // SUMMARY LINES HELPER (Used by UI, Copy Results, Export SVG, Export PDF)
+      // SUMMARY INFO HELPER
       // -----------------------------------------------------------------------
       function getSummaryInfo() {
         const stats = {
@@ -1750,21 +2397,28 @@
       }
 
       // -----------------------------------------------------------------------
-      // LOCALSTORAGE AUTOSAVE & .JSON PROJECT SAVE / OPEN
+      // LOCALSTORAGE AUTOSAVE & .JSON PROJECT SAVE / OPEN (BACKWARD COMPATIBLE)
       // -----------------------------------------------------------------------
       function serializeProject() {
         return {
           app: 'PIBgrapher',
-          version: 2,
+          version: 3,
           savedAt: new Date().toISOString(),
+          inputMode: state.inputMode,
           data: state.rows.map(r => ({ x: r.x, dx: r.dx, y: r.y, dy: r.dy })),
+          trialCount: state.trialCount,
+          trialMinUnc: state.trialMinUnc,
+          trialRows: state.trialRows.map(r => ({ x: r.x, dx: r.dx, trials: [...r.trials] })),
           uncertainties: { ...state.unc },
+          transforms: { ...state.transforms },
           axes: { ...state.axes },
           lines: {
             best: { active: state.lines.best.active, p1: state.lines.best.p1, p2: state.lines.best.p2 },
             max:  { active: state.lines.max.active,  p1: state.lines.max.p1,  p2: state.lines.max.p2 },
             min:  { active: state.lines.min.active,  p1: state.lines.min.p1,  p2: state.lines.min.p2 }
           },
+          triangle: { ...state.triangle },
+          curve: { ...state.curve },
           settings: { ...state.settings }
         };
       }
@@ -1786,6 +2440,8 @@
         if (!obj || typeof obj !== 'object' || !Array.isArray(obj.data)) {
           throw new Error('Invalid PIBgrapher project file.');
         }
+
+        state.inputMode = obj.inputMode === 'trials' ? 'trials' : 'standard';
         state.rows = obj.data.map(r => ({
           id: nextRowId++,
           x: String(r.x ?? ''),
@@ -1795,6 +2451,20 @@
         }));
         if (state.rows.length === 0) addEmptyRow();
 
+        state.trialCount = Math.max(2, Math.min(8, Number(obj.trialCount) || 3));
+        state.trialMinUnc = String(obj.trialMinUnc ?? '');
+        if (Array.isArray(obj.trialRows) && obj.trialRows.length > 0) {
+          state.trialRows = obj.trialRows.map(r => ({
+            id: nextRowId++,
+            x: String(r.x ?? ''),
+            dx: String(r.dx ?? ''),
+            trials: Array.isArray(r.trials) ? r.trials.map(v => String(v ?? '')) : Array(state.trialCount).fill('')
+          }));
+        } else {
+          state.trialRows = [];
+          for (let i = 0; i < 5; i++) addEmptyTrialRow();
+        }
+
         if (obj.uncertainties) {
           state.unc = {
             xMode: ['none', 'constant', 'perRow', 'percent'].includes(obj.uncertainties.xMode) ? obj.uncertainties.xMode : 'none',
@@ -1803,6 +2473,12 @@
             yVal: String(obj.uncertainties.yVal ?? '')
           };
         }
+
+        const validT = Object.keys(TRANSFORM_META);
+        state.transforms = {
+          x: obj.transforms && validT.includes(obj.transforms.x) ? obj.transforms.x : 'raw',
+          y: obj.transforms && validT.includes(obj.transforms.y) ? obj.transforms.y : 'raw'
+        };
 
         if (obj.axes) {
           state.axes = {
@@ -1829,15 +2505,32 @@
           });
         }
 
+        if (obj.triangle) {
+          state.triangle = {
+            active: !!obj.triangle.active,
+            lineKey: ['best', 'max', 'min'].includes(obj.triangle.lineKey) ? obj.triangle.lineKey : 'best',
+            t1: Number.isFinite(obj.triangle.t1) ? obj.triangle.t1 : 0.2,
+            t2: Number.isFinite(obj.triangle.t2) ? obj.triangle.t2 : 0.8
+          };
+        } else {
+          state.triangle = { active: false, lineKey: 'best', t1: 0.2, t2: 0.8 };
+        }
+
+        const validCurves = ['none', 'quadratic', 'power', 'inverse', 'invsq', 'exponential'];
+        state.curve = {
+          type: obj.curve && validCurves.includes(obj.curve.type) ? obj.curve.type : 'none'
+        };
+
         if (obj.settings) {
+          const pm = obj.settings.precisionMode === 'dp' || obj.settings.precisionMode === 'dec' ? 'dp' : 'sf';
           state.settings = {
             helpMode: !!obj.settings.helpMode,
             autoFit: !!obj.settings.autoFit,
             hitFeedback: obj.settings.hitFeedback !== false,
             nonLinearTools: obj.settings.nonLinearTools !== false,
             gridStyle: obj.settings.gridStyle === 'minor' ? 'minor' : 'major',
-            precisionMode: obj.settings.precisionMode === 'dec' ? 'dec' : 'sig',
-            precisionVal: [2, 3, 4, 5].includes(Number(obj.settings.precisionVal)) ? Number(obj.settings.precisionVal) : 3
+            precisionMode: pm,
+            precisionVal: [1, 2, 3, 4, 5].includes(Number(obj.settings.precisionVal)) ? Number(obj.settings.precisionVal) : 3
           };
         }
 
@@ -1861,24 +2554,25 @@
       }
 
       // -----------------------------------------------------------------------
-      // URL PRESET PARSING & GENERATION
+      // URL PRESETS
       // -----------------------------------------------------------------------
       function applyUrlPresets() {
         const params = new URLSearchParams(window.location.search);
         let applied = false;
         if (params.has('help')) { state.settings.helpMode = params.get('help') === '1'; applied = true; }
         if (params.has('autofit')) { state.settings.autoFit = params.get('autofit') === '1'; applied = true; }
+        if (params.has('hit')) { state.settings.hitFeedback = params.get('hit') !== '0'; applied = true; }
         if (params.has('hitfeedback')) { state.settings.hitFeedback = params.get('hitfeedback') !== '0'; applied = true; }
         if (params.has('nonlinear')) { state.settings.nonLinearTools = params.get('nonlinear') !== '0'; applied = true; }
         if (params.has('grid') && (params.get('grid') === 'major' || params.get('grid') === 'minor')) {
           state.settings.gridStyle = params.get('grid'); applied = true;
         }
-        if (params.has('precmode') && (params.get('precmode') === 'sig' || params.get('precmode') === 'dec')) {
-          state.settings.precisionMode = params.get('precmode'); applied = true;
-        }
+        const pm = params.get('pmode') || params.get('precmode');
+        if (pm === 'sf' || pm === 'sig') { state.settings.precisionMode = 'sf'; applied = true; }
+        if (pm === 'dp' || pm === 'dec') { state.settings.precisionMode = 'dp'; applied = true; }
         if (params.has('prec')) {
           const pv = Number(params.get('prec'));
-          if ([2, 3, 4, 5].includes(pv)) { state.settings.precisionVal = pv; applied = true; }
+          if ([1, 2, 3, 4, 5].includes(pv)) { state.settings.precisionVal = pv; applied = true; }
         }
         return applied;
       }
@@ -1887,39 +2581,41 @@
         const s = state.settings;
         const params = new URLSearchParams();
         params.set('help', s.helpMode ? '1' : '0');
-        params.set('autofit', s.autoFit ? '1' : '0');
-        params.set('hitfeedback', s.hitFeedback ? '1' : '0');
         params.set('nonlinear', s.nonLinearTools ? '1' : '0');
+        params.set('autofit', s.autoFit ? '1' : '0');
+        params.set('hit', s.hitFeedback ? '1' : '0');
         params.set('grid', s.gridStyle);
-        params.set('precmode', s.precisionMode);
+        params.set('pmode', s.precisionMode);
         params.set('prec', String(s.precisionVal));
 
-        const base = window.location.origin && window.location.origin !== 'null'
-          ? window.location.origin + window.location.pathname
-          : 'https://username.github.io/pibgrapher/';
-        els.presetUrlInput.value = `${base}?${params.toString()}`;
+        const qs = `?${params.toString()}`;
+        const hasRealOrigin = window.location.origin && window.location.origin !== 'null' && !window.location.href.startsWith('about:');
+        els.presetUrlInput.value = hasRealOrigin ? (window.location.origin + window.location.pathname + qs) : qs;
       }
 
       // -----------------------------------------------------------------------
       // HELP MODE LIVE IB COACHING
       // -----------------------------------------------------------------------
-      function renderHelpBar(validPoints) {
+      function renderHelpBar(parsed) {
         if (!state.settings.helpMode) {
           els.helpBar.className = 'help-bar';
           els.helpBar.innerHTML = '';
           return;
         }
 
+        const { validPoints, domainErrorCount } = parsed;
         const nudges = [];
-        if (!state.axes.title.trim()) {
-          nudges.push('Add a descriptive graph title.');
-        }
+
+        if (!state.axes.title.trim()) nudges.push('Add a descriptive graph title.');
         const hasUnit = (str) => /[\/\(\[]/.test(str);
         if (!state.axes.xLabel.trim() || !hasUnit(state.axes.xLabel)) {
           nudges.push('Include units on the X-axis label (e.g. Length, L / m).');
         }
         if (!state.axes.yLabel.trim() || !hasUnit(state.axes.yLabel)) {
           nudges.push('Include units on the Y-axis label (e.g. Period squared, T² / s²).');
+        }
+        if (domainErrorCount > 0) {
+          nudges.push(`${domainErrorCount} row(s) have a transform domain error — check highlighted rows in Data.`);
         }
 
         if (validPoints.length >= 2) {
@@ -1928,28 +2624,20 @@
             const misses = validPoints.filter(p => lineMissesErrorBox(state.lines.best, p)).length;
             if (misses > 0) nudges.push(`Best Fit line misses ${misses} error-bar box${misses > 1 ? 'es' : ''}.`);
           }
-          if (state.lines.max.active && hasBars) {
-            const misses = validPoints.filter(p => lineMissesErrorBox(state.lines.max, p)).length;
-            if (misses > 0) nudges.push(`Max line misses ${misses} error-bar box${misses > 1 ? 'es' : ''}.`);
-          }
-          if (state.lines.min.active && hasBars) {
-            const misses = validPoints.filter(p => lineMissesErrorBox(state.lines.min, p)).length;
-            if (misses > 0) nudges.push(`Min line misses ${misses} error-bar box${misses > 1 ? 'es' : ''}.`);
-          }
-
           const sMax = computeLineStats(state.lines.max);
           const sMin = computeLineStats(state.lines.min);
           if (sMax && sMin && !sMax.vertical && !sMin.vertical && sMax.m <= sMin.m) {
             nudges.push('Max line gradient should be steeper than Min line gradient (m_max > m_min).');
           }
-          if (!state.lines.max.active || !state.lines.min.active) {
-            nudges.push('Add both Max and Min lines to find gradient uncertainty Δm.');
+          const tri = getActiveTriangleInfo();
+          if (tri && tri.spanPct < 50) {
+            nudges.push(`Widen your gradient triangle to cover at least half the line (currently ${tri.spanPct.toFixed(0)}%).`);
           }
         }
 
         if (nudges.length === 0) {
           els.helpBar.className = 'help-bar visible all-good';
-          els.helpBar.innerHTML = `<span class="help-bar-title">✓ Help Mode:</span> <span>All IB linear checks look good!</span>`;
+          els.helpBar.innerHTML = `<span class="help-bar-title">✓ Help Mode:</span> <span>All IB graphing checks look good!</span>`;
         } else {
           els.helpBar.className = 'help-bar visible';
           els.helpBar.innerHTML = `<span class="help-bar-title">IB Coaching:</span><ul class="help-list">${nudges.map(n => `<li>${n}</li>`).join('')}</ul>`;
@@ -1957,50 +2645,77 @@
       }
 
       // -----------------------------------------------------------------------
-      // RENDER: DATA TABLE
+      // RENDER: DATA TABLE (STANDARD & REPEATED TRIALS) + TRANSFORM PREVIEW
       // -----------------------------------------------------------------------
       function addEmptyRow() {
         state.rows.push({ id: nextRowId++, x: '', dx: '', y: '', dy: '' });
       }
 
-      function renderTable() {
-        const showDx = state.unc.xMode === 'perRow';
-        const showDy = state.unc.yMode === 'perRow';
+      function addEmptyTrialRow() {
+        state.trialRows.push({ id: nextRowId++, x: '', dx: '', trials: Array(state.trialCount).fill('') });
+      }
+
+      function renderTable(rowErrorsMap = new Map()) {
+        const isTrials = state.inputMode === 'trials';
+        els.modeStandard.classList.toggle('active', !isTrials);
+        els.modeTrials.classList.toggle('active', isTrials);
+        els.uncYField.style.display = isTrials ? 'none' : 'flex';
+        els.trialsFloorField.style.display = isTrials ? 'flex' : 'none';
+        els.trialsControls.style.display = isTrials ? 'flex' : 'none';
 
         els.uncXVal.style.display = (state.unc.xMode === 'constant' || state.unc.xMode === 'percent') ? 'block' : 'none';
         els.uncXVal.placeholder = state.unc.xMode === 'percent' ? 'e.g. 2 (%)' : 'e.g. 0.01';
         els.uncYVal.style.display = (state.unc.yMode === 'constant' || state.unc.yMode === 'percent') ? 'block' : 'none';
         els.uncYVal.placeholder = state.unc.yMode === 'percent' ? 'e.g. 5 (%)' : 'e.g. 0.12';
 
+        els.pasteHintText.innerHTML = isTrials
+          ? 'Tip: Paste raw trial tables (<code>X, T1, T2, T3...</code>) from Google Sheets or Excel. Mean <strong>ȳ</strong> and half-range <strong>Δy</strong> update automatically.'
+          : 'Tip: Click any cell and paste 2–4 columns from Google Sheets or Excel. Use <strong>Tab</strong> / <strong>Shift+Tab</strong> and <strong>Enter</strong> to navigate.';
+
+        const showDx = state.unc.xMode === 'perRow';
+        const showDy = !isTrials && state.unc.yMode === 'perRow';
+
         let headHtml = '<tr><th class="row-num">#</th><th>x</th>';
         if (showDx) headHtml += '<th>± Δx</th>';
-        headHtml += '<th>y</th>';
-        if (showDy) headHtml += '<th>± Δy</th>';
-        headHtml += '<th style="width:28px;"></th></tr>';
+        if (!isTrials) {
+          headHtml += '<th>y</th>';
+          if (showDy) headHtml += '<th>± Δy</th>';
+        } else {
+          for (let t = 1; t <= state.trialCount; t++) headHtml += `<th>T${t}</th>`;
+          headHtml += '<th>ȳ</th><th>± Δy</th>';
+        }
+        headHtml += '<th style="width:24px;"></th></tr>';
         els.dataThead.innerHTML = headHtml;
 
         const frag = document.createDocumentFragment();
-        state.rows.forEach((row, idx) => {
+        const activeRows = isTrials ? state.trialRows : state.rows;
+
+        activeRows.forEach((row, idx) => {
           const tr = document.createElement('tr');
+          const domErr = rowErrorsMap.get(row.id);
+          if (domErr) tr.classList.add('row-domain-err');
+
           const tdNum = document.createElement('td');
           tdNum.className = 'row-num';
           tdNum.textContent = idx + 1;
+          if (domErr) {
+            const badge = document.createElement('span');
+            badge.className = 'domain-badge';
+            badge.textContent = '!';
+            badge.title = domErr;
+            tdNum.appendChild(badge);
+          }
           tr.appendChild(tdNum);
 
-          const cols = ['x'];
-          if (showDx) cols.push('dx');
-          cols.push('y');
-          if (showDy) cols.push('dy');
-
-          cols.forEach((colKey) => {
+          const appendInputCell = (colKey, val, trialIdx = -1) => {
             const td = document.createElement('td');
             const inp = document.createElement('input');
             inp.type = 'text';
             inp.className = 'cell-input';
-            inp.value = row[colKey] || '';
+            inp.value = val || '';
             inp.dataset.rowIdx = idx;
             inp.dataset.colKey = colKey;
-            inp.setAttribute('aria-label', `Row ${idx + 1} ${colKey}`);
+            if (trialIdx >= 0) inp.dataset.trialIdx = trialIdx;
 
             const trimmed = inp.value.trim();
             const isUncCol = colKey === 'dx' || colKey === 'dy';
@@ -2011,10 +2726,34 @@
             inp.addEventListener('input', onCellInput);
             inp.addEventListener('keydown', onCellKeyDown);
             inp.addEventListener('paste', onCellPaste);
-
             td.appendChild(inp);
             tr.appendChild(td);
-          });
+          };
+
+          appendInputCell('x', row.x);
+          if (showDx) appendInputCell('dx', row.dx);
+
+          if (!isTrials) {
+            appendInputCell('y', row.y);
+            if (showDy) appendInputCell('dy', row.dy);
+          } else {
+            while (row.trials.length < state.trialCount) row.trials.push('');
+            for (let t = 0; t < state.trialCount; t++) {
+              appendInputCell('trial', row.trials[t], t);
+            }
+            const stats = computeTrialRowStats(row);
+            const tdMean = document.createElement('td');
+            tdMean.className = 'computed-cell';
+            tdMean.dataset.compMean = idx;
+            tdMean.textContent = stats.valid ? formatNum(stats.mean) : '—';
+            tr.appendChild(tdMean);
+
+            const tdDy = document.createElement('td');
+            tdDy.className = 'computed-cell';
+            tdDy.dataset.compDy = idx;
+            tdDy.textContent = stats.valid ? formatNum(stats.dy) : '—';
+            tr.appendChild(tdDy);
+          }
 
           const tdDel = document.createElement('td');
           const btnDel = document.createElement('button');
@@ -2023,8 +2762,10 @@
           btnDel.innerHTML = '&times;';
           btnDel.title = 'Delete row';
           btnDel.addEventListener('click', () => {
-            state.rows.splice(idx, 1);
-            if (state.rows.length === 0) addEmptyRow();
+            activeRows.splice(idx, 1);
+            if (activeRows.length === 0) {
+              if (isTrials) addEmptyTrialRow(); else addEmptyRow();
+            }
             renderTable();
             updateAll();
           });
@@ -2041,12 +2782,25 @@
         const inp = e.target;
         const idx = Number(inp.dataset.rowIdx);
         const colKey = inp.dataset.colKey;
-        state.rows[idx][colKey] = inp.value;
+
+        if (state.inputMode === 'standard') {
+          state.rows[idx][colKey] = inp.value;
+        } else {
+          if (colKey === 'trial') {
+            state.trialRows[idx].trials[Number(inp.dataset.trialIdx)] = inp.value;
+          } else {
+            state.trialRows[idx][colKey] = inp.value;
+          }
+          const stats = computeTrialRowStats(state.trialRows[idx]);
+          const mCell = els.dataTbody.querySelector(`[data-comp-mean="${idx}"]`);
+          const dCell = els.dataTbody.querySelector(`[data-comp-dy="${idx}"]`);
+          if (mCell) mCell.textContent = stats.valid ? formatNum(stats.mean) : '—';
+          if (dCell) dCell.textContent = stats.valid ? formatNum(stats.dy) : '—';
+        }
 
         const trimmed = inp.value.trim();
         const isUncCol = colKey === 'dx' || colKey === 'dy';
-        const bad = trimmed !== '' && (!isStrictNumeric(trimmed) || (isUncCol && Number(trimmed) < 0));
-        inp.classList.toggle('invalid', bad);
+        inp.classList.toggle('invalid', trimmed !== '' && (!isStrictNumeric(trimmed) || (isUncCol && Number(trimmed) < 0)));
         updateAll();
       }
 
@@ -2055,38 +2809,43 @@
           e.preventDefault();
           const idx = Number(e.target.dataset.rowIdx);
           const colKey = e.target.dataset.colKey;
-          if (idx === state.rows.length - 1) {
-            addEmptyRow();
+          const tIdx = e.target.dataset.trialIdx;
+          const activeRows = state.inputMode === 'trials' ? state.trialRows : state.rows;
+          if (idx === activeRows.length - 1) {
+            if (state.inputMode === 'trials') addEmptyTrialRow(); else addEmptyRow();
             renderTable();
           }
-          const nextInp = els.dataTbody.querySelector(`input[data-row-idx="${idx + 1}"][data-col-key="${colKey}"]`);
+          const sel = tIdx !== undefined
+            ? `input[data-row-idx="${idx + 1}"][data-col-key="trial"][data-trial-idx="${tIdx}"]`
+            : `input[data-row-idx="${idx + 1}"][data-col-key="${colKey}"]`;
+          const nextInp = els.dataTbody.querySelector(sel);
           if (nextInp) nextInp.focus();
         }
       }
 
       function onCellPaste(e) {
         const text = (e.clipboardData || window.clipboardData).getData('text');
-        if (!text || (!text.includes('\t') && !text.includes('\n') && !text.includes(','))) return;
+        if (!text || (!text.includes('\t') && !text.includes('\n') && !text.includes(',') && !text.includes(';'))) return;
         e.preventDefault();
 
         const rawLines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
         if (rawLines.length === 0) return;
 
-        const delimiter = rawLines[0].includes('\t') ? '\t' : ',';
+        const firstLine = rawLines[0];
+        const delimiter = firstLine.includes('\t') ? '\t' : (firstLine.includes(';') ? ';' : ',');
         let matrix = rawLines.map(line => line.split(delimiter).map(cell => cell.trim()));
 
-        if (state.pullHeaderOnPaste && matrix.length >= 2) {
+        // Detect text headers in first row
+        state.pastedHeaders = null;
+        if (matrix.length >= 2) {
           const firstRow = matrix[0];
           const hasNonNumeric = firstRow.some(c => c !== '' && !isStrictNumeric(c));
           if (hasNonNumeric) {
-            if (firstRow.length <= 3) {
-              state.axes.xLabel = firstRow[0];
-              state.axes.yLabel = firstRow[1] || state.axes.yLabel;
-            } else {
-              state.axes.xLabel = firstRow[0];
-              state.axes.yLabel = firstRow[2] || state.axes.yLabel;
-            }
-            syncAllInputsFromState();
+            const xH = firstRow[0] || '';
+            const yH = (state.inputMode === 'standard' && firstRow.length >= 4) ? (firstRow[2] || '') : (firstRow[1] || '');
+            state.pastedHeaders = { xLabel: xH, yLabel: yH };
+            els.pasteHeaderText.textContent = `Detected headers: "${xH}" & "${yH}"`;
+            els.pasteHeaderBanner.classList.add('visible');
             matrix = matrix.slice(1);
           }
         }
@@ -2094,38 +2853,100 @@
         const startIdx = Number(e.target.dataset.rowIdx);
         const maxCols = Math.max(...matrix.map(r => r.length));
 
-        if (maxCols === 3 && state.unc.yMode !== 'perRow') {
-          state.unc.yMode = 'perRow';
-          els.uncYMode.value = 'perRow';
-        } else if (maxCols >= 4) {
-          state.unc.xMode = 'perRow';
-          state.unc.yMode = 'perRow';
-          els.uncXMode.value = 'perRow';
-          els.uncYMode.value = 'perRow';
-        }
-
-        matrix.forEach((cols, rOffset) => {
-          const targetIdx = startIdx + rOffset;
-          while (state.rows.length <= targetIdx) addEmptyRow();
-          const row = state.rows[targetIdx];
-          if (cols.length === 2) {
-            row.x = cols[0]; row.y = cols[1];
-          } else if (cols.length === 3) {
-            row.x = cols[0]; row.y = cols[1]; row.dy = cols[2];
-          } else if (cols.length >= 4) {
-            row.x = cols[0]; row.dx = cols[1]; row.y = cols[2]; row.dy = cols[3];
+        if (state.inputMode === 'standard') {
+          if (maxCols === 3 && state.unc.yMode !== 'perRow') {
+            state.unc.yMode = 'perRow';
+            els.uncYMode.value = 'perRow';
+          } else if (maxCols >= 4) {
+            state.unc.xMode = 'perRow';
+            state.unc.yMode = 'perRow';
+            els.uncXMode.value = 'perRow';
+            els.uncYMode.value = 'perRow';
           }
-        });
+          matrix.forEach((cols, rOffset) => {
+            const targetIdx = startIdx + rOffset;
+            while (state.rows.length <= targetIdx) addEmptyRow();
+            const row = state.rows[targetIdx];
+            if (cols.length === 2) { row.x = cols[0]; row.y = cols[1]; }
+            else if (cols.length === 3) { row.x = cols[0]; row.y = cols[1]; row.dy = cols[2]; }
+            else if (cols.length >= 4) { row.x = cols[0]; row.dx = cols[1]; row.y = cols[2]; row.dy = cols[3]; }
+          });
+        } else {
+          // Repeated Trials paste: Col 0 = X, Cols 1..N = Trials
+          const neededTrials = Math.max(2, Math.min(8, maxCols - 1));
+          if (neededTrials > state.trialCount) state.trialCount = neededTrials;
+          matrix.forEach((cols, rOffset) => {
+            const targetIdx = startIdx + rOffset;
+            while (state.trialRows.length <= targetIdx) addEmptyTrialRow();
+            const row = state.trialRows[targetIdx];
+            row.x = cols[0] || '';
+            row.trials = Array(state.trialCount).fill('');
+            for (let t = 0; t < state.trialCount; t++) {
+              row.trials[t] = cols[t + 1] || '';
+            }
+          });
+        }
 
         renderTable();
         updateAll();
         showToast(`Pasted ${matrix.length} rows of data.`);
       }
 
+      function renderTransformSection(parsed) {
+        const showNL = state.settings.nonLinearTools;
+        els.transformsCard.style.display = showNL ? 'block' : 'none';
+        els.curveCard.style.display = showNL ? 'block' : 'none';
+        if (!showNL) return;
+
+        const hasTransform = state.transforms.x !== 'raw' || state.transforms.y !== 'raw';
+        els.btnResetTransforms.style.display = hasTransform ? 'inline-flex' : 'none';
+
+        // Domain error pill
+        if (parsed.domainErrorCount > 0) {
+          els.domainErrorPill.textContent = `${parsed.domainErrorCount} row${parsed.domainErrorCount > 1 ? 's' : ''} excluded due to domain error`;
+          els.domainErrorPill.classList.add('visible');
+        } else {
+          els.domainErrorPill.classList.remove('visible');
+        }
+
+        // Suggested label bar
+        const sugX = suggestTransformedLabel(state.axes.xLabel, state.transforms.x, 'x');
+        const sugY = suggestTransformedLabel(state.axes.yLabel, state.transforms.y, 'y');
+        const sugParts = [];
+        if (sugX && sugX !== state.axes.xLabel.trim()) sugParts.push(`X: ${sugX}`);
+        if (sugY && sugY !== state.axes.yLabel.trim()) sugParts.push(`Y: ${sugY}`);
+
+        if (sugParts.length > 0) {
+          els.labelSuggestText.textContent = `Suggested label — ${sugParts.join(' | ')}`;
+          els.labelSuggestBar.classList.add('visible');
+          els.labelSuggestBar.dataset.sugX = sugX || '';
+          els.labelSuggestBar.dataset.sugY = sugY || '';
+        } else {
+          els.labelSuggestBar.classList.remove('visible');
+        }
+
+        // Transformed Data Preview Table
+        els.transformPreviewDetails.style.display = hasTransform && parsed.validPoints.length > 0 ? 'block' : 'none';
+        if (hasTransform && parsed.validPoints.length > 0) {
+          let html = '<thead><tr><th>X′</th><th>± ΔX′</th><th>Y′</th><th>± ΔY′</th></tr></thead><tbody>';
+          for (const p of parsed.validPoints) {
+            html += `<tr>
+              <td class="computed-cell">${formatNum(p.x)}</td>
+              <td class="computed-cell">${formatNum(p.dx)}</td>
+              <td class="computed-cell">${formatNum(p.y)}</td>
+              <td class="computed-cell">${formatNum(p.dy)}</td>
+            </tr>`;
+          }
+          html += '</tbody>';
+          els.transformPreviewTable.innerHTML = html;
+        }
+      }
+
       // -----------------------------------------------------------------------
-      // RENDER: RESULTS & AUTO-FIT READOUTS
+      // RENDER: RESULTS, GRADIENT TRIANGLE & EXPLORATORY CURVE READOUTS
       // -----------------------------------------------------------------------
-      function renderResults(validPoints) {
+      function renderResults(parsed) {
+        const { validPoints } = parsed;
         const { stats, unc } = getSummaryInfo();
 
         ['best', 'max', 'min'].forEach((key) => {
@@ -2146,10 +2967,7 @@
               const sign = s.c < 0 ? ' − ' : ' + ';
               els['readout' + cap].innerHTML = `
                 <div class="line-readout-eq">y = ${mStr}x${sign}${cAbsStr}</div>
-                <div class="line-readout-vals">
-                  <span>m = ${mStr}</span>
-                  <span>c = ${formatNum(s.c)}</span>
-                </div>
+                <div class="line-readout-vals"><span>m = ${mStr}</span><span>c = ${formatNum(s.c)}</span></div>
               `;
             }
           }
@@ -2159,25 +2977,47 @@
           const pctMStr = unc.pctM !== null ? `${formatNum(unc.pctM)}%` : 'n/a';
           const pctCStr = unc.pctC !== null ? `${formatNum(unc.pctC)}%` : 'n/a (intercept ≈ 0)';
           els.summaryBody.innerHTML = `
-            <div class="summary-row">
-              <span>Gradient (m ± Δm)</span>
-              <span class="summary-val">${formatNum(unc.refM)} ± ${formatNum(unc.dm)}</span>
-            </div>
-            <div class="summary-row">
-              <span>% Unc. in m (vs ${unc.refLabel})</span>
-              <span class="summary-val">${pctMStr}</span>
-            </div>
-            <div class="summary-row">
-              <span>Y-Intercept (c ± Δc)</span>
-              <span class="summary-val">${formatNum(unc.refC)} ± ${formatNum(unc.dc)}</span>
-            </div>
-            <div class="summary-row">
-              <span>% Unc. in c</span>
-              <span class="summary-val">${pctCStr}</span>
-            </div>
+            <div class="summary-row"><span>Gradient (m ± Δm)</span><span class="summary-val">${formatNum(unc.refM)} ± ${formatNum(unc.dm)}</span></div>
+            <div class="summary-row"><span>% Unc. in m (vs ${unc.refLabel})</span><span class="summary-val">${pctMStr}</span></div>
+            <div class="summary-row"><span>Y-Intercept (c ± Δc)</span><span class="summary-val">${formatNum(unc.refC)} ± ${formatNum(unc.dc)}</span></div>
+            <div class="summary-row"><span>% Unc. in c</span><span class="summary-val">${pctCStr}</span></div>
           `;
         } else {
           els.summaryBody.innerHTML = `Enable both <strong>Max</strong> and <strong>Min</strong> lines to calculate half-range uncertainties (Δm, Δc).`;
+        }
+
+        // Gradient Triangle Readout
+        const tri = getActiveTriangleInfo();
+        els.chkTriangle.checked = state.triangle.active;
+        els.selTriLine.value = state.triangle.lineKey;
+        els.btnTriQuick.classList.toggle('btn-active-toggle', state.triangle.active);
+
+        if (tri) {
+          const spanColor = tri.spanPct < 50 ? '#b91c1c' : '#065f46';
+          els.triangleReadout.innerHTML = `
+            <div style="font-family:var(--font-mono); font-size:12px; color:var(--text-main); display:grid; gap:3px;">
+              <div>P₁ = (${formatNum(tri.a.x)}, ${formatNum(tri.a.y)}) &nbsp;·&nbsp; P₂ = (${formatNum(tri.b.x)}, ${formatNum(tri.b.y)})</div>
+              <div>Δx = ${formatNum(tri.dx)} &nbsp;|&nbsp; Δy = ${formatNum(tri.dy)} &nbsp;|&nbsp; Δy/Δx = <strong>${formatNum(tri.grad)}</strong></div>
+              <div style="color:${spanColor}; font-family:var(--font-sans); font-weight:600;">Span: ${tri.spanPct.toFixed(0)}% of drawn line ${tri.spanPct < 50 ? '(IB recommends > 50%)' : '(✓ > 50%)'}</div>
+            </div>
+          `;
+        } else if (state.triangle.active) {
+          els.triangleReadout.textContent = 'Enable at least one manual line (Best Fit, Max, or Min) to show the Gradient Triangle.';
+        } else {
+          els.triangleReadout.textContent = 'Toggle on to display rise-over-run (Δy / Δx) with draggable diamond vertices along the chosen line.';
+        }
+
+        // Exploratory Curve Readout
+        const curveFit = computeExploratoryCurve(validPoints, state.curve.type);
+        if (!curveFit) {
+          els.curveReadout.innerHTML = '';
+        } else if (curveFit.error) {
+          els.curveReadout.innerHTML = `<span style="color:#b91c1c;">${curveFit.error}</span>`;
+        } else {
+          els.curveReadout.innerHTML = `
+            <div style="font-family:var(--font-mono); font-weight:600;">${curveFit.eq}</div>
+            <div style="margin-top:3px; color:#5b21b6;">${curveFit.tip}</div>
+          `;
         }
 
         // Reference Auto-Fit (OLS)
@@ -2213,6 +3053,11 @@
           out.push(`Gradient: m = ${formatNum(unc.refM)} ± ${formatNum(unc.dm)}${pctM}`);
           out.push(`Y-Intercept: c = ${formatNum(unc.refC)} ± ${formatNum(unc.dc)}${pctC}`);
         }
+        const tri = getActiveTriangleInfo();
+        if (tri) {
+          out.push('');
+          out.push(`Gradient Triangle (${LINE_META[tri.lineKey].label}): P1(${formatNum(tri.a.x)}, ${formatNum(tri.a.y)}), P2(${formatNum(tri.b.x)}, ${formatNum(tri.b.y)}), Δx = ${formatNum(tri.dx)}, Δy = ${formatNum(tri.dy)}, m = ${formatNum(tri.grad)}`);
+        }
         return out.join('\n').trim() || 'No active lines to copy.';
       }
 
@@ -2233,6 +3078,7 @@
           interactive,
           includeLegend,
           includeSummary,
+          includeTriangle,
           transparentBg,
           validPoints,
           bounds
@@ -2243,7 +3089,6 @@
         const hasTitle = state.axes.title.trim().length > 0;
         const showLegend = includeLegend && activeLineKeys.length > 0;
 
-        // Calculate summary box height if included in export
         const summaryInfo = includeSummary ? getSummaryInfo() : null;
         const summaryLines = [];
         if (includeSummary && summaryInfo) {
@@ -2286,25 +3131,17 @@
         defs.appendChild(clip);
         targetSvg.appendChild(defs);
 
-        // Background
         if (!transparentBg) {
           targetSvg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
         }
 
-        // Title
         if (hasTitle) {
           targetSvg.appendChild(svgEl('text', {
-            x: pr.left + pr.width / 2,
-            y: 25,
-            'text-anchor': 'middle',
-            'font-family': fontFamily,
-            'font-size': '15.5',
-            'font-weight': '700',
-            fill: '#0f172a'
+            x: pr.left + pr.width / 2, y: 25,
+            'text-anchor': 'middle', 'font-family': fontFamily, 'font-size': '15.5', 'font-weight': '700', fill: '#0f172a'
           }, state.axes.title.trim()));
         }
 
-        // Legend OUTSIDE plot area (top-right above plot box)
         if (showLegend) {
           const legendY = pr.top - 11;
           let cursorX = pr.left + pr.width;
@@ -2325,7 +3162,6 @@
           }
         }
 
-        // Ticks & Gridlines
         const xTickData = generateTicks(bounds.xMin, bounds.xMax, Math.min(8, Math.floor(pr.width / 75)));
         const yTickData = generateTicks(bounds.yMin, bounds.yMax, Math.min(8, Math.floor(pr.height / 55)));
 
@@ -2334,13 +3170,11 @@
         if (state.settings.gridStyle === 'minor') {
           const xMinor = xTickData.step / 5;
           const yMinor = yTickData.step / 5;
-          const xStart = Math.floor(bounds.xMin / xMinor) * xMinor;
-          for (let v = xStart, g = 0; v <= bounds.xMax + xMinor * 0.1 && g < 350; v += xMinor, g++) {
+          for (let v = Math.floor(bounds.xMin / xMinor) * xMinor, g = 0; v <= bounds.xMax + xMinor * 0.1 && g < 350; v += xMinor, g++) {
             const sx = d2x(v);
             gridGroup.appendChild(svgEl('line', { x1: sx, y1: pr.top, x2: sx, y2: pr.top + pr.height, stroke: '#f1f5f9', 'stroke-width': 1 }));
           }
-          const yStart = Math.floor(bounds.yMin / yMinor) * yMinor;
-          for (let v = yStart, g = 0; v <= bounds.yMax + yMinor * 0.1 && g < 350; v += yMinor, g++) {
+          for (let v = Math.floor(bounds.yMin / yMinor) * yMinor, g = 0; v <= bounds.yMax + yMinor * 0.1 && g < 350; v += yMinor, g++) {
             const sy = d2y(v);
             gridGroup.appendChild(svgEl('line', { x1: pr.left, y1: sy, x2: pr.left + pr.width, y2: sy, stroke: '#f1f5f9', 'stroke-width': 1 }));
           }
@@ -2355,7 +3189,6 @@
           gridGroup.appendChild(svgEl('line', { x1: pr.left, y1: sy, x2: pr.left + pr.width, y2: sy, stroke: '#e2e8f0', 'stroke-width': 1 }));
         }
 
-        // Zero guide lines
         if (bounds.xMin <= 0 && bounds.xMax >= 0) {
           const zx = d2x(0);
           gridGroup.appendChild(svgEl('line', { x1: zx, y1: pr.top, x2: zx, y2: pr.top + pr.height, stroke: '#94a3b8', 'stroke-width': 1.25 }));
@@ -2366,13 +3199,11 @@
         }
         targetSvg.appendChild(gridGroup);
 
-        // Plot Frame
         targetSvg.appendChild(svgEl('rect', {
           x: pr.left, y: pr.top, width: pr.width, height: pr.height,
           fill: 'none', stroke: '#334155', 'stroke-width': 1.4
         }));
 
-        // Axis Ticks & Numbers
         for (const tx of xTickData.ticks) {
           const sx = d2x(tx);
           targetSvg.appendChild(svgEl('line', { x1: sx, y1: pr.top + pr.height, x2: sx, y2: pr.top + pr.height + 5, stroke: '#334155', 'stroke-width': 1.2 }));
@@ -2390,22 +3221,17 @@
           }, formatTick(ty)));
         }
 
-        // X & Y Axis Labels
         targetSvg.appendChild(svgEl('text', {
-          x: pr.left + pr.width / 2,
-          y: pr.top + pr.height + 42,
+          x: pr.left + pr.width / 2, y: pr.top + pr.height + 42,
           'text-anchor': 'middle', 'font-family': fontFamily, 'font-size': '13', 'font-weight': '600', fill: '#0f172a'
         }, state.axes.xLabel.trim() || 'x'));
 
-        const yLabelX = 20;
-        const yLabelY = pr.top + pr.height / 2;
+        const yLabelX = 20, yLabelY = pr.top + pr.height / 2;
         targetSvg.appendChild(svgEl('text', {
-          x: yLabelX, y: yLabelY,
-          transform: `rotate(-90 ${yLabelX} ${yLabelY})`,
+          x: yLabelX, y: yLabelY, transform: `rotate(-90 ${yLabelX} ${yLabelY})`,
           'text-anchor': 'middle', 'font-family': fontFamily, 'font-size': '13', 'font-weight': '600', fill: '#0f172a'
         }, state.axes.yLabel.trim() || 'y'));
 
-        // Clipped Plot Content
         const plotContent = svgEl('g', { 'clip-path': `url(#${clipId})` });
 
         if (validPoints.length < 2) {
@@ -2413,27 +3239,53 @@
             plotContent.appendChild(svgEl('text', {
               x: pr.left + pr.width / 2, y: pr.top + pr.height / 2,
               'text-anchor': 'middle', 'font-family': fontFamily, 'font-size': '14', fill: '#64748b'
-            }, 'Add at least 2 valid data points (or click "Try Example Data")'));
+            }, 'Add at least 2 valid data points (or pick from Examples)'));
           }
           targetSvg.appendChild(plotContent);
           return;
         }
 
-        // Faint OLS Reference Line (Live canvas ONLY, never exported)
+        // Exploratory Smooth-Curve Preview (Live canvas ONLY, never exported)
+        if (interactive && state.settings.nonLinearTools && state.curve.type !== 'none') {
+          const curveFit = computeExploratoryCurve(validPoints, state.curve.type);
+          if (curveFit && curveFit.fn) {
+            const samples = 110;
+            let pathD = '';
+            let penDown = false;
+            for (let i = 0; i <= samples; i++) {
+              const xv = bounds.xMin + (i / samples) * (bounds.xMax - bounds.xMin);
+              const yv = curveFit.fn(xv);
+              if (!Number.isFinite(yv) || yv < bounds.yMin - (bounds.yMax - bounds.yMin) * 2 || yv > bounds.yMax + (bounds.yMax - bounds.yMin) * 2) {
+                penDown = false;
+                continue;
+              }
+              const sx = d2x(xv), sy = d2y(yv);
+              pathD += (penDown ? ' L ' : ' M ') + sx.toFixed(2) + ' ' + sy.toFixed(2);
+              penDown = true;
+            }
+            if (pathD) {
+              plotContent.appendChild(svgEl('path', {
+                d: pathD.trim(), fill: 'none', stroke: '#7c3aed',
+                'stroke-width': 2.2, 'stroke-opacity': '0.65', 'stroke-dasharray': '6 4'
+              }));
+            }
+          }
+        }
+
+        // Faint OLS Reference Line (Live canvas ONLY)
         if (interactive && state.settings.autoFit) {
           const ols = computeOLS(validPoints);
           if (ols) {
-            const xA = bounds.xMin, xB = bounds.xMax;
             plotContent.appendChild(svgEl('line', {
-              x1: d2x(xA), y1: d2y(ols.m * xA + ols.c),
-              x2: d2x(xB), y2: d2y(ols.m * xB + ols.c),
+              x1: d2x(bounds.xMin), y1: d2y(ols.m * bounds.xMin + ols.c),
+              x2: d2x(bounds.xMax), y2: d2y(ols.m * bounds.xMax + ols.c),
               stroke: '#6366f1', 'stroke-width': 1.8, 'stroke-opacity': '0.45', 'stroke-dasharray': '5 5'
             }));
           }
         }
 
-        // Error-Bar Hit Feedback (Live canvas ONLY, while dragging, if enabled)
-        if (interactive && state.drag && state.settings.hitFeedback) {
+        // Error-Bar Hit Feedback (Live canvas ONLY, while dragging a manual line)
+        if (interactive && state.drag && state.drag.kind === 'line' && state.settings.hitFeedback) {
           const draggedLine = state.lines[state.drag.lineKey];
           for (const pt of validPoints) {
             if ((pt.dx > 0 || pt.dy > 0) && lineMissesErrorBox(draggedLine, pt)) {
@@ -2449,7 +3301,7 @@
           }
         }
 
-        // Error Bars & Points
+        // Error Bars & Data Points
         const cap = 4;
         for (const pt of validPoints) {
           const cx = d2x(pt.x), cy = d2y(pt.y);
@@ -2509,9 +3361,74 @@
             'stroke-dasharray': meta.dash || 'none', 'stroke-linecap': 'round'
           }));
         }
+
+        // Gradient Triangle Overlay (Live & Optional Export)
+        const tri = includeTriangle ? getActiveTriangleInfo() : null;
+        if (tri) {
+          const meta = LINE_META[tri.lineKey];
+          const ax = d2x(tri.a.x), ay = d2y(tri.a.y);
+          const bx = d2x(tri.b.x), by = d2y(tri.b.y);
+          const cx = bx, cy = ay; // Right-angle corner
+
+          // Dashed legs
+          plotContent.appendChild(svgEl('line', {
+            x1: ax, y1: ay, x2: cx, y2: cy,
+            stroke: meta.color, 'stroke-width': 1.5, 'stroke-dasharray': '5 4', 'stroke-opacity': '0.85'
+          }));
+          plotContent.appendChild(svgEl('line', {
+            x1: cx, y1: cy, x2: bx, y2: by,
+            stroke: meta.color, 'stroke-width': 1.5, 'stroke-dasharray': '5 4', 'stroke-opacity': '0.85'
+          }));
+
+          // Right-angle square marker
+          const sq = 8;
+          const sxDir = ax <= cx ? -sq : sq;
+          const syDir = by <= cy ? -sq : sq;
+          plotContent.appendChild(svgEl('polyline', {
+            points: `${cx + sxDir},${cy} ${cx + sxDir},${cy + syDir} ${cx},${cy + syDir}`,
+            fill: 'none', stroke: meta.color, 'stroke-width': 1.2, 'stroke-opacity': '0.75'
+          }));
+
+          // Δx and Δy labels
+          const dxLabelY = by <= cy ? cy + 15 : cy - 7;
+          plotContent.appendChild(svgEl('text', {
+            x: (ax + cx) / 2, y: dxLabelY,
+            'text-anchor': 'middle', 'font-family': fontFamily, 'font-size': '11', 'font-weight': '700', fill: meta.color
+          }, `Δx = ${formatNum(tri.dx)}`));
+
+          const dyAnchor = ax <= cx ? 'start' : 'end';
+          const dyOffsetX = ax <= cx ? 7 : -7;
+          plotContent.appendChild(svgEl('text', {
+            x: cx + dyOffsetX, y: (cy + by) / 2 + 4,
+            'text-anchor': dyAnchor, 'font-family': fontFamily, 'font-size': '11', 'font-weight': '700', fill: meta.color
+          }, `Δy = ${formatNum(tri.dy)}`));
+
+          // Vertex coordinate labels
+          const p1Label = `(${formatNum(tri.a.x)}, ${formatNum(tri.a.y)})`;
+          const p2Label = `(${formatNum(tri.b.x)}, ${formatNum(tri.b.y)})`;
+          plotContent.appendChild(svgEl('text', {
+            x: ax, y: ay - 10, 'text-anchor': 'middle',
+            'font-family': fontFamily, 'font-size': '10.5', 'font-weight': '600', fill: '#0f172a'
+          }, p1Label));
+          plotContent.appendChild(svgEl('text', {
+            x: bx, y: by - 10, 'text-anchor': 'middle',
+            'font-family': fontFamily, 'font-size': '10.5', 'font-weight': '600', fill: '#0f172a'
+          }, p2Label));
+
+          // Non-interactive vertex diamonds for export
+          if (!interactive) {
+            [[ax, ay], [bx, by]].forEach(([vx, vy]) => {
+              plotContent.appendChild(svgEl('polygon', {
+                points: `${vx},${vy - 4.5} ${vx + 4.5},${vy} ${vx},${vy + 4.5} ${vx - 4.5},${vy}`,
+                fill: '#ffffff', stroke: meta.color, 'stroke-width': 1.8
+              }));
+            });
+          }
+        }
+
         targetSvg.appendChild(plotContent);
 
-        // Export-only Equation & Gradient Summary Box BELOW plot area
+        // Export-only Summary Box BELOW plot area
         if (!interactive && summaryBoxH > 0) {
           const boxY = pr.top + pr.height + 54;
           targetSvg.appendChild(svgEl('rect', {
@@ -2520,25 +3437,44 @@
           }));
           summaryLines.forEach((lineTxt, i) => {
             targetSvg.appendChild(svgEl('text', {
-              x: pr.left + 12,
-              y: boxY + 19 + i * 17,
-              'font-family': fontFamily,
-              'font-size': '11.5',
+              x: pr.left + 12, y: boxY + 19 + i * 17,
+              'font-family': fontFamily, 'font-size': '11.5',
               'font-weight': i === summaryLines.length - 1 && summaryInfo.unc ? '700' : '400',
               fill: '#0f172a'
             }, lineTxt));
           });
         }
 
-        // Draggable Handles (Live canvas ONLY)
+        // Interactive Handles (Live canvas ONLY)
         if (interactive) {
           const handlesGroup = svgEl('g');
+
+          // Draggable Diamond Handles for Gradient Triangle
+          if (tri) {
+            const meta = LINE_META[tri.lineKey];
+            [tri.a, tri.b].forEach((pt, idx) => {
+              const vx = d2x(pt.x), vy = d2y(pt.y);
+              const isDragging = state.drag && state.drag.kind === 'tri' && state.drag.handleIdx === idx;
+              const r = isDragging ? 7.5 : 6;
+              handlesGroup.appendChild(svgEl('polygon', {
+                points: `${vx},${vy - r} ${vx + r},${vy} ${vx},${vy + r} ${vx - r},${vy}`,
+                fill: '#ffffff', stroke: meta.color, 'stroke-width': 2.5, style: 'pointer-events:none;'
+              }));
+              const hit = svgEl('circle', {
+                cx: vx, cy: vy, r: 14, fill: 'transparent', class: 'tri-handle' + (isDragging ? ' dragging' : '')
+              });
+              hit.dataset.triIdx = idx;
+              handlesGroup.appendChild(hit);
+            });
+          }
+
+          // Draggable Circular Handles for Manual Lines
           for (const key of activeLineKeys) {
             const line = state.lines[key];
             const meta = LINE_META[key];
             [line.p1, line.p2].forEach((pt, idx) => {
               const cx = d2x(pt.x), cy = d2y(pt.y);
-              const isDragging = state.drag && state.drag.lineKey === key && state.drag.handleIdx === idx;
+              const isDragging = state.drag && state.drag.kind === 'line' && state.drag.lineKey === key && state.drag.handleIdx === idx;
 
               const hitCircle = svgEl('circle', {
                 cx, cy, r: 16, fill: 'transparent', class: 'drag-handle' + (isDragging ? ' dragging' : '')
@@ -2579,13 +3515,18 @@
       }
 
       function renderGraph() {
-        const { validPoints, invalidCellCount } = getParsedData();
+        const parsed = getParsedData();
+        const { validPoints, invalidCellCount, domainErrorCount } = parsed;
+
         if (invalidCellCount > 0) {
           els.dataStatus.className = 'status-banner error';
           els.dataStatus.textContent = `${invalidCellCount} invalid cell(s) highlighted in red (must be numeric; uncertainties ≥ 0).`;
+        } else if (domainErrorCount > 0) {
+          els.dataStatus.className = 'status-banner warn';
+          els.dataStatus.textContent = `${domainErrorCount} row(s) excluded by active transform domain (hover the red "!" badge for details).`;
         } else if (validPoints.length < 2) {
           els.dataStatus.className = 'status-banner info';
-          els.dataStatus.textContent = `Enter at least 2 valid (x, y) data points to plot the graph.`;
+          els.dataStatus.textContent = `Enter at least 2 valid data points to plot the graph.`;
         } else {
           els.dataStatus.className = 'status-banner';
           els.dataStatus.textContent = '';
@@ -2600,18 +3541,20 @@
           interactive: true,
           includeLegend: true,
           includeSummary: false,
+          includeTriangle: true,
           transparentBg: false,
           validPoints,
           bounds
         });
 
-        renderHelpBar(validPoints);
-        return validPoints;
+        renderHelpBar(parsed);
+        renderTransformSection(parsed);
+        return parsed;
       }
 
       function updateAll(triggerSave = true) {
-        const validPoints = renderGraph();
-        renderResults(validPoints);
+        const parsed = renderGraph();
+        renderResults(parsed);
         if (triggerSave) scheduleAutosave();
       }
 
@@ -2637,6 +3580,7 @@
             interactive: false,
             includeLegend: state.exportOpts.includeLegend,
             includeSummary: state.exportOpts.includeSummary,
+            includeTriangle: state.exportOpts.includeTriangle,
             transparentBg,
             validPoints,
             bounds
@@ -2660,10 +3604,7 @@
             URL.revokeObjectURL(url);
             resolve(canvas);
           };
-          img.onerror = (err) => {
-            URL.revokeObjectURL(url);
-            reject(err);
-          };
+          img.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
           img.src = url;
         });
       }
@@ -2704,7 +3645,6 @@
 
       // -----------------------------------------------------------------------
       // EXPORT: ZERO-DEPENDENCY PURE-JS VECTOR PDF 1.4 GENERATOR
-      // Standard 14 Fonts: /F1 Helvetica, /F2 Helvetica-Bold, /F3 Symbol
       // -----------------------------------------------------------------------
       function generateVectorPdf() {
         const { validPoints } = getParsedData();
@@ -2732,28 +3672,17 @@
         const mTop = (hasTitle ? 54 : 34) + (showLegend ? 20 : 6);
         const mBottom = 58 + (summaryH > 0 ? summaryH + 14 : 0);
 
-        const pLeft = mLeft;
-        const pRight = pageW - mRight;
-        const pBottom = mBottom;
-        const pTop = pageH - mTop;
-        const pW = pRight - pLeft;
-        const pH = pTop - pBottom;
+        const pLeft = mLeft, pRight = pageW - mRight;
+        const pBottom = mBottom, pTop = pageH - mTop;
+        const pW = pRight - pLeft, pH = pTop - pBottom;
 
         const d2x = (x) => pLeft + ((x - bounds.xMin) / (bounds.xMax - bounds.xMin)) * pW;
         const d2y = (y) => pBottom + ((y - bounds.yMin) / (bounds.yMax - bounds.yMin)) * pH;
         const f = (n) => Number(n).toFixed(2);
 
-        // Rich-text PDF helper supporting IB Physics superscripts & Symbol font
-        const SYMBOL_MAP = {
-          'Δ': 'D', 'θ': 'q', 'Ω': 'W', 'π': 'p', 'μ': 'm', '√': '\\326'
-        };
-        const SUP_MAP = {
-          '²': '2', '³': '3', '¹': '1', '⁻': '-'
-        };
-
-        function escPdf(str) {
-          return str.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
-        }
+        const SYMBOL_MAP = { 'Δ': 'D', 'θ': 'q', 'Ω': 'W', 'π': 'p', 'μ': 'm', '√': '\\326' };
+        const SUP_MAP = { '²': '2', '³': '3', '¹': '1', '⁻': '-' };
+        const escPdf = (str) => str.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
 
         function tokenizeRichText(text, bold) {
           const baseFont = bold ? 'F2' : 'F1';
@@ -2761,23 +3690,12 @@
           let cur = null;
           for (const ch of String(text)) {
             let font = baseFont, sup = false, out = ch, isRawOctal = false;
-            if (SYMBOL_MAP[ch]) {
-              font = 'F3';
-              out = SYMBOL_MAP[ch];
-              isRawOctal = out.startsWith('\\');
-            } else if (SUP_MAP[ch]) {
-              font = baseFont;
-              sup = true;
-              out = SUP_MAP[ch];
-            } else if (ch === '±') {
-              out = '\\261'; isRawOctal = true;
-            } else if (ch === '×') {
-              out = '\\327'; isRawOctal = true;
-            } else if (ch === '−' || ch === '–') {
-              out = '-';
-            } else if (ch.charCodeAt(0) > 126) {
-              out = '?';
-            }
+            if (SYMBOL_MAP[ch]) { font = 'F3'; out = SYMBOL_MAP[ch]; isRawOctal = out.startsWith('\\'); }
+            else if (SUP_MAP[ch]) { font = baseFont; sup = true; out = SUP_MAP[ch]; }
+            else if (ch === '±') { out = '\\261'; isRawOctal = true; }
+            else if (ch === '×') { out = '\\327'; isRawOctal = true; }
+            else if (ch === '−' || ch === '–') { out = '-'; }
+            else if (ch.charCodeAt(0) > 126) { out = '?'; }
 
             if (cur && cur.font === font && cur.sup === sup) {
               cur.text += isRawOctal ? out : escPdf(out);
@@ -2792,14 +3710,13 @@
 
         function approxTextWidth(runs, size) {
           let w = 0;
-          for (const r of runs) {
-            const s = r.sup ? size * 0.68 : size;
-            w += r.charCount * s * 0.54;
-          }
+          for (const r of runs) w += r.charCount * (r.sup ? size * 0.68 : size) * 0.54;
           return w;
         }
 
         const cmds = [];
+        // White page background
+        cmds.push(`1 1 1 rg 0 0 ${pageW} ${pageH} re f`);
 
         function drawRichText(text, x, y, size, opts = {}) {
           const { bold = false, align = 'left', rotate90 = false, rgb = [0.059, 0.090, 0.165] } = opts;
@@ -2812,11 +3729,8 @@
           cmds.push('q');
           cmds.push(`${rgb[0]} ${rgb[1]} ${rgb[2]} rg`);
           cmds.push('BT');
-          if (rotate90) {
-            cmds.push(`0 1 -1 0 ${f(x)} ${f(y + dx)} Tm`);
-          } else {
-            cmds.push(`1 0 0 1 ${f(x + dx)} ${f(y)} Tm`);
-          }
+          if (rotate90) cmds.push(`0 1 -1 0 ${f(x)} ${f(y + dx)} Tm`);
+          else cmds.push(`1 0 0 1 ${f(x + dx)} ${f(y)} Tm`);
           for (const r of runs) {
             const sz = r.sup ? size * 0.68 : size;
             const rise = r.sup ? size * 0.36 : 0;
@@ -2839,12 +3753,10 @@
           cmds.push('Q');
         }
 
-        // Title
         if (hasTitle) {
           drawRichText(state.axes.title.trim(), pLeft + pW / 2, pageH - 34, 14, { bold: true, align: 'center' });
         }
 
-        // Legend outside plot box
         if (showLegend) {
           const ly = pTop + 11;
           let cx = pRight;
@@ -2859,7 +3771,6 @@
           }
         }
 
-        // Clipped Gridlines
         const xTickData = generateTicks(bounds.xMin, bounds.xMax, 7);
         const yTickData = generateTicks(bounds.yMin, bounds.yMax, 6);
 
@@ -2869,38 +3780,21 @@
           cmds.push('0.945 0.961 0.976 RG 0.5 w');
           const xm = xTickData.step / 5, ym = yTickData.step / 5;
           for (let v = Math.floor(bounds.xMin / xm) * xm, g = 0; v <= bounds.xMax + xm * 0.1 && g < 350; v += xm, g++) {
-            const sx = d2x(v);
-            cmds.push(`${f(sx)} ${f(pBottom)} m ${f(sx)} ${f(pTop)} l S`);
+            const sx = d2x(v); cmds.push(`${f(sx)} ${f(pBottom)} m ${f(sx)} ${f(pTop)} l S`);
           }
           for (let v = Math.floor(bounds.yMin / ym) * ym, g = 0; v <= bounds.yMax + ym * 0.1 && g < 350; v += ym, g++) {
-            const sy = d2y(v);
-            cmds.push(`${f(pLeft)} ${f(sy)} m ${f(pRight)} ${f(sy)} l S`);
+            const sy = d2y(v); cmds.push(`${f(pLeft)} ${f(sy)} m ${f(pRight)} ${f(sy)} l S`);
           }
         }
 
-        // Major Grid
         cmds.push('0.886 0.910 0.941 RG 0.7 w');
-        for (const tx of xTickData.ticks) {
-          const sx = d2x(tx);
-          cmds.push(`${f(sx)} ${f(pBottom)} m ${f(sx)} ${f(pTop)} l S`);
-        }
-        for (const ty of yTickData.ticks) {
-          const sy = d2y(ty);
-          cmds.push(`${f(pLeft)} ${f(sy)} m ${f(pRight)} ${f(sy)} l S`);
-        }
+        for (const tx of xTickData.ticks) { const sx = d2x(tx); cmds.push(`${f(sx)} ${f(pBottom)} m ${f(sx)} ${f(pTop)} l S`); }
+        for (const ty of yTickData.ticks) { const sy = d2y(ty); cmds.push(`${f(pLeft)} ${f(sy)} m ${f(pRight)} ${f(sy)} l S`); }
 
-        // Zero Guides
         cmds.push('0.580 0.639 0.722 RG 0.9 w');
-        if (bounds.xMin <= 0 && bounds.xMax >= 0) {
-          const zx = d2x(0);
-          cmds.push(`${f(zx)} ${f(pBottom)} m ${f(zx)} ${f(pTop)} l S`);
-        }
-        if (bounds.yMin <= 0 && bounds.yMax >= 0) {
-          const zy = d2y(0);
-          cmds.push(`${f(pLeft)} ${f(zy)} m ${f(pRight)} ${f(zy)} l S`);
-        }
+        if (bounds.xMin <= 0 && bounds.xMax >= 0) { const zx = d2x(0); cmds.push(`${f(zx)} ${f(pBottom)} m ${f(zx)} ${f(pTop)} l S`); }
+        if (bounds.yMin <= 0 && bounds.yMax >= 0) { const zy = d2y(0); cmds.push(`${f(pLeft)} ${f(zy)} m ${f(pRight)} ${f(zy)} l S`); }
 
-        // Error Bars & Points
         const cap = 3.2;
         for (const pt of validPoints) {
           const cx = d2x(pt.x), cy = d2y(pt.y);
@@ -2916,7 +3810,6 @@
           drawCircle(cx, cy, 3.0, [0.059, 0.090, 0.165], [1, 1, 1], 0.7);
         }
 
-        // Active Manual Lines + Extension to x = 0
         const originXVis = bounds.xMin <= 0 && bounds.xMax >= 0;
         for (const key of activeLineKeys) {
           const line = state.lines[key];
@@ -2925,8 +3818,7 @@
           if (!stats) continue;
 
           if (originXVis && !stats.vertical) {
-            const minHX = Math.min(line.p1.x, line.p2.x);
-            const maxHX = Math.max(line.p1.x, line.p2.x);
+            const minHX = Math.min(line.p1.x, line.p2.x), maxHX = Math.max(line.p1.x, line.p2.x);
             const sx0 = d2x(0), sy0 = d2y(stats.c);
             cmds.push(`q ${meta.rgb.join(' ')} RG 0.9 w [3 3] 0 d`);
             if (0 < minHX) {
@@ -2946,12 +3838,30 @@
           cmds.push(`${f(d2x(line.p1.x))} ${f(d2y(line.p1.y))} m ${f(d2x(line.p2.x))} ${f(d2y(line.p2.y))} l S Q`);
         }
 
-        cmds.push('Q'); // End plot clip
+        // Optional Gradient Triangle in Vector PDF
+        const tri = state.exportOpts.includeTriangle ? getActiveTriangleInfo() : null;
+        if (tri) {
+          const meta = LINE_META[tri.lineKey];
+          const ax = d2x(tri.a.x), ay = d2y(tri.a.y);
+          const bx = d2x(tri.b.x), by = d2y(tri.b.y);
+          const cx = bx, cy = ay;
+          cmds.push(`q ${meta.rgb.join(' ')} RG 1.1 w [4 3] 0 d ${f(ax)} ${f(ay)} m ${f(cx)} ${f(cy)} l ${f(bx)} ${f(by)} l S Q`);
+          const dxLabelY = by >= cy ? cy - 12 : cy + 5;
+          drawRichText(`Δx = ${formatNum(tri.dx)}`, (ax + cx) / 2, dxLabelY, 8.5, { bold: true, align: 'center', rgb: meta.rgb });
+          const dyAlign = ax <= cx ? 'left' : 'right';
+          const dyOff = ax <= cx ? 5 : -5;
+          drawRichText(`Δy = ${formatNum(tri.dy)}`, cx + dyOff, (cy + by) / 2 - 3, 8.5, { bold: true, align: dyAlign, rgb: meta.rgb });
+          drawRichText(`(${formatNum(tri.a.x)}, ${formatNum(tri.a.y)})`, ax, ay + 7, 8, { align: 'center' });
+          drawRichText(`(${formatNum(tri.b.x)}, ${formatNum(tri.b.y)})`, bx, by + 7, 8, { align: 'center' });
+          [[ax, ay], [bx, by]].forEach(([vx, vy]) => {
+            cmds.push(`q 1 1 1 rg ${meta.rgb.join(' ')} RG 1.2 w ${f(vx)} ${f(vy + 3.5)} m ${f(vx + 3.5)} ${f(vy)} l ${f(vx)} ${f(vy - 3.5)} l ${f(vx - 3.5)} ${f(vy)} l h B Q`);
+          });
+        }
 
-        // Plot Frame Border
+        cmds.push('Q'); // End clip
+
         cmds.push(`0.2 0.255 0.333 RG 1.1 w [] 0 d ${f(pLeft)} ${f(pBottom)} ${f(pW)} ${f(pH)} re S`);
 
-        // Ticks & Numeric Labels
         for (const tx of xTickData.ticks) {
           const sx = d2x(tx);
           cmds.push(`0.2 0.255 0.333 RG 0.9 w ${f(sx)} ${f(pBottom)} m ${f(sx)} ${f(pBottom - 4)} l S`);
@@ -2963,22 +3873,18 @@
           drawRichText(formatTick(ty), pLeft - 7, sy - 3, 9.5, { align: 'right', rgb: [0.2, 0.255, 0.333] });
         }
 
-        // Axis Labels
         drawRichText(state.axes.xLabel.trim() || 'x', pLeft + pW / 2, pBottom - 34, 11, { bold: true, align: 'center' });
         drawRichText(state.axes.yLabel.trim() || 'y', 24, pBottom + pH / 2, 11, { bold: true, align: 'center', rotate90: true });
 
-        // Optional Summary Box below plot
         if (summaryH > 0) {
           const boxTop = pBottom - 46;
           const boxBottom = boxTop - summaryH;
           cmds.push(`q 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.8 w ${f(pLeft)} ${f(boxBottom)} ${f(pW)} ${f(summaryH)} re B Q`);
           summaryLines.forEach((lineTxt, i) => {
-            const isLastBold = i === summaryLines.length - 1 && !!summaryInfo.unc;
-            drawRichText(lineTxt, pLeft + 10, boxTop - 14 - i * 14, 9.5, { bold: isLastBold });
+            drawRichText(lineTxt, pLeft + 10, boxTop - 14 - i * 14, 9.5, { bold: i === summaryLines.length - 1 && !!summaryInfo.unc });
           });
         }
 
-        // Assemble PDF 1.4 Objects with exact TextEncoder byte offsets
         const streamStr = cmds.join('\n') + '\n';
         const enc = new TextEncoder();
         const streamBytes = enc.encode(streamStr).length;
@@ -2997,18 +3903,11 @@
         const parts = [header];
         const offsets = [0];
         let bytePos = enc.encode(header).length;
-
-        for (const obj of objects) {
-          offsets.push(bytePos);
-          parts.push(obj);
-          bytePos += enc.encode(obj).length;
-        }
+        for (const obj of objects) { offsets.push(bytePos); parts.push(obj); bytePos += enc.encode(obj).length; }
 
         const xrefStart = bytePos;
         let xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-        for (let i = 1; i <= objects.length; i++) {
-          xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
-        }
+        for (let i = 1; i <= objects.length; i++) xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
         xref += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
         parts.push(xref);
 
@@ -3025,18 +3924,29 @@
       }
 
       // -----------------------------------------------------------------------
-      // POINTER EVENTS FOR SMOOTH HANDLE DRAGGING
+      // POINTER EVENTS FOR MANUAL LINE HANDLES & GRADIENT TRIANGLE DIAMONDS
       // -----------------------------------------------------------------------
       els.graphSvg.addEventListener('pointerdown', (e) => {
         const target = e.target;
-        if (!target.classList || !target.classList.contains('drag-handle')) return;
-        state.drag = {
-          lineKey: target.dataset.lineKey,
-          handleIdx: Number(target.dataset.handleIdx),
-          pointerId: e.pointerId
-        };
-        try { els.graphSvg.setPointerCapture(e.pointerId); } catch (_) {}
-        renderGraph();
+        if (!target.classList) return;
+        if (target.classList.contains('drag-handle')) {
+          state.drag = {
+            kind: 'line',
+            lineKey: target.dataset.lineKey,
+            handleIdx: Number(target.dataset.handleIdx),
+            pointerId: e.pointerId
+          };
+          try { els.graphSvg.setPointerCapture(e.pointerId); } catch (_) {}
+          renderGraph();
+        } else if (target.classList.contains('tri-handle')) {
+          state.drag = {
+            kind: 'tri',
+            handleIdx: Number(target.dataset.triIdx),
+            pointerId: e.pointerId
+          };
+          try { els.graphSvg.setPointerCapture(e.pointerId); } catch (_) {}
+          renderGraph();
+        }
       });
 
       els.graphSvg.addEventListener('pointermove', (e) => {
@@ -3052,12 +3962,31 @@
         const dataX = b.xMin + ((cx - pr.left) / pr.width) * (b.xMax - b.xMin);
         const dataY = b.yMin + ((pr.top + pr.height - cy) / pr.height) * (b.yMax - b.yMin);
 
-        const line = state.lines[state.drag.lineKey];
-        if (state.drag.handleIdx === 0) line.p1 = { x: dataX, y: dataY };
-        else line.p2 = { x: dataX, y: dataY };
+        if (state.drag.kind === 'line') {
+          const line = state.lines[state.drag.lineKey];
+          if (state.drag.handleIdx === 0) line.p1 = { x: dataX, y: dataY };
+          else line.p2 = { x: dataX, y: dataY };
+        } else if (state.drag.kind === 'tri') {
+          const line = state.lines[state.triangle.lineKey];
+          if (line && line.p1 && line.p2) {
+            // Project pointer in screen space onto line segment p1->p2
+            const d2x = (x) => pr.left + ((x - b.xMin) / (b.xMax - b.xMin)) * pr.width;
+            const d2y = (y) => pr.top + pr.height - ((y - b.yMin) / (b.yMax - b.yMin)) * pr.height;
+            const x1 = d2x(line.p1.x), y1 = d2y(line.p1.y);
+            const x2 = d2x(line.p2.x), y2 = d2y(line.p2.y);
+            const vx = x2 - x1, vy = y2 - y1;
+            const len2 = vx * vx + vy * vy;
+            if (len2 > 1e-6) {
+              let t = ((cx - x1) * vx + (cy - y1) * vy) / len2;
+              t = Math.max(0.02, Math.min(0.98, t));
+              if (state.drag.handleIdx === 0) state.triangle.t1 = t;
+              else state.triangle.t2 = t;
+            }
+          }
+        }
 
-        const validPoints = renderGraph();
-        renderResults(validPoints);
+        const parsed = renderGraph();
+        renderResults(parsed);
       });
 
       function endDrag() {
@@ -3070,19 +3999,23 @@
       els.graphSvg.addEventListener('pointercancel', endDrag);
 
       // -----------------------------------------------------------------------
-      // SYNC INPUTS & EXAMPLE / BLANK DATA
+      // SYNC INPUTS & EXAMPLE DATASETS
       // -----------------------------------------------------------------------
       function syncAllInputsFromState() {
         els.uncXMode.value = state.unc.xMode;
         els.uncXVal.value = state.unc.xVal;
         els.uncYMode.value = state.unc.yMode;
         els.uncYVal.value = state.unc.yVal;
+        els.inpTrialFloor.value = state.trialMinUnc;
+
+        els.selTx.value = state.transforms.x;
+        els.selTy.value = state.transforms.y;
+        els.selCurve.value = state.curve.type;
 
         els.inpTitle.value = state.axes.title;
         els.inpXLabel.value = state.axes.xLabel;
         els.inpYLabel.value = state.axes.yLabel;
         els.chkOrigin.checked = state.axes.includeOrigin;
-        els.chkOriginQuick.checked = state.axes.includeOrigin;
         els.chkAutoScale.checked = state.axes.autoScale;
         els.inpXMin.value = state.axes.xMin;
         els.inpXMax.value = state.axes.xMax;
@@ -3106,41 +4039,92 @@
         updatePresetUrlPreview();
       }
 
-      function loadExamplePendulum(triggerSave = true) {
-        state.unc = { xMode: 'constant', xVal: '0.01', yMode: 'perRow', yVal: '0.12' };
-        state.axes = {
-          title: 'Period Squared vs. Pendulum Length',
-          xLabel: 'Length, L / m',
-          yLabel: 'Period squared, T² / s²',
-          autoScale: true,
-          xMin: '', xMax: '', yMin: '', yMax: '',
-          includeOrigin: true
-        };
-        state.rows = [
-          { id: nextRowId++, x: '0.20', dx: '', y: '0.82', dy: '0.08' },
-          { id: nextRowId++, x: '0.40', dx: '', y: '1.63', dy: '0.10' },
-          { id: nextRowId++, x: '0.60', dx: '', y: '2.44', dy: '0.12' },
-          { id: nextRowId++, x: '0.80', dx: '', y: '3.20', dy: '0.14' },
-          { id: nextRowId++, x: '1.00', dx: '', y: '4.05', dy: '0.16' },
-          { id: nextRowId++, x: '1.20', dx: '', y: '4.82', dy: '0.18' }
-        ];
-        syncAllInputsFromState();
-        renderTable();
-        const { validPoints } = getParsedData();
-        state.currentBounds = computeBounds(validPoints);
-        state.lines.best = { active: true,  p1: { x: 0.18, y: 0.72 }, p2: { x: 1.22, y: 4.92 } };
-        state.lines.max  = { active: false, p1: null, p2: null };
-        state.lines.min  = { active: false, p1: null, p2: null };
+      function loadExample(type, triggerSave = true) {
+        state.inputMode = 'standard';
+        state.transforms = { x: 'raw', y: 'raw' };
+        state.curve = { type: 'none' };
+        state.triangle = { active: false, lineKey: 'best', t1: 0.2, t2: 0.8 };
+        state.pastedHeaders = null;
+        els.pasteHeaderBanner.classList.remove('visible');
+
+        if (type === 'pendulum-linear') {
+          state.unc = { xMode: 'constant', xVal: '0.01', yMode: 'perRow', yVal: '0.12' };
+          state.axes = {
+            title: 'Period Squared vs. Pendulum Length',
+            xLabel: 'Length, L / m',
+            yLabel: 'Period squared, T² / s²',
+            autoScale: true, xMin: '', xMax: '', yMin: '', yMax: '', includeOrigin: true
+          };
+          state.rows = [
+            { id: nextRowId++, x: '0.20', dx: '', y: '0.82', dy: '0.08' },
+            { id: nextRowId++, x: '0.40', dx: '', y: '1.63', dy: '0.10' },
+            { id: nextRowId++, x: '0.60', dx: '', y: '2.44', dy: '0.12' },
+            { id: nextRowId++, x: '0.80', dx: '', y: '3.20', dy: '0.14' },
+            { id: nextRowId++, x: '1.00', dx: '', y: '4.05', dy: '0.16' },
+            { id: nextRowId++, x: '1.20', dx: '', y: '4.82', dy: '0.18' }
+          ];
+          syncAllInputsFromState();
+          renderTable();
+          const { validPoints } = getParsedData();
+          state.currentBounds = computeBounds(validPoints);
+          state.lines.best = { active: true,  p1: { x: 0.18, y: 0.72 }, p2: { x: 1.22, y: 4.92 } };
+          state.lines.max  = { active: false, p1: null, p2: null };
+          state.lines.min  = { active: false, p1: null, p2: null };
+        } else if (type === 'pendulum-raw') {
+          state.unc = { xMode: 'constant', xVal: '0.01', yMode: 'constant', yVal: '0.05' };
+          state.axes = {
+            title: 'Pendulum Period vs. Length',
+            xLabel: 'Length, L / m',
+            yLabel: 'Period, T / s',
+            autoScale: true, xMin: '', xMax: '', yMin: '', yMax: '', includeOrigin: true
+          };
+          state.rows = [
+            { id: nextRowId++, x: '0.20', dx: '', y: '0.91', dy: '' },
+            { id: nextRowId++, x: '0.40', dx: '', y: '1.28', dy: '' },
+            { id: nextRowId++, x: '0.60', dx: '', y: '1.56', dy: '' },
+            { id: nextRowId++, x: '0.80', dx: '', y: '1.79', dy: '' },
+            { id: nextRowId++, x: '1.00', dx: '', y: '2.01', dy: '' },
+            { id: nextRowId++, x: '1.20', dx: '', y: '2.20', dy: '' }
+          ];
+          state.lines = { best: { active: false, p1: null, p2: null }, max: { active: false, p1: null, p2: null }, min: { active: false, p1: null, p2: null } };
+          syncAllInputsFromState();
+          renderTable();
+        } else if (type === 'inverse-square') {
+          state.unc = { xMode: 'constant', xVal: '0.02', yMode: 'percent', yVal: '5' };
+          state.axes = {
+            title: 'Light Intensity vs. Distance from Source',
+            xLabel: 'Distance, d / m',
+            yLabel: 'Intensity, I / W m⁻²',
+            autoScale: true, xMin: '', xMax: '', yMin: '', yMax: '', includeOrigin: true
+          };
+          state.rows = [
+            { id: nextRowId++, x: '0.30', dx: '', y: '112', dy: '' },
+            { id: nextRowId++, x: '0.40', dx: '', y: '62',  dy: '' },
+            { id: nextRowId++, x: '0.50', dx: '', y: '41',  dy: '' },
+            { id: nextRowId++, x: '0.65', dx: '', y: '24',  dy: '' },
+            { id: nextRowId++, x: '0.80', dx: '', y: '15.5', dy: '' },
+            { id: nextRowId++, x: '1.00', dx: '', y: '10.2', dy: '' }
+          ];
+          state.lines = { best: { active: false, p1: null, p2: null }, max: { active: false, p1: null, p2: null }, min: { active: false, p1: null, p2: null } };
+          syncAllInputsFromState();
+          renderTable();
+        }
+
         updateAll(triggerSave);
       }
 
       function clearWorkspace() {
+        state.inputMode = 'standard';
         state.rows = [];
         for (let i = 0; i < 6; i++) addEmptyRow();
+        state.trialRows = [];
+        for (let i = 0; i < 5; i++) addEmptyTrialRow();
+        state.transforms = { x: 'raw', y: 'raw' };
+        state.curve = { type: 'none' };
+        state.triangle = { active: false, lineKey: 'best', t1: 0.2, t2: 0.8 };
         state.axes = {
           title: '', xLabel: '', yLabel: '',
-          autoScale: true, xMin: '', xMax: '', yMin: '', yMax: '',
-          includeOrigin: true
+          autoScale: true, xMin: '', xMax: '', yMin: '', yMax: '', includeOrigin: true
         };
         state.lines = {
           best: { active: false, p1: null, p2: null },
@@ -3158,25 +4142,22 @@
       function closeAllOverlays() {
         [els.modalNew, els.modalExport, els.modalPrivacy].forEach(m => m.classList.remove('open'));
         els.drawerSettings.classList.remove('open');
+        els.examplesMenu.classList.remove('open');
       }
 
       document.querySelectorAll('[data-close-modal]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById(btn.dataset.closeModal).classList.remove('open');
-        });
+        btn.addEventListener('click', () => document.getElementById(btn.dataset.closeModal).classList.remove('open'));
       });
-
       [els.modalNew, els.modalExport, els.modalPrivacy].forEach(modal => {
         modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
       });
-
-      els.drawerSettings.addEventListener('click', (e) => {
-        if (e.target === els.drawerSettings) els.drawerSettings.classList.remove('open');
-      });
+      els.drawerSettings.addEventListener('click', (e) => { if (e.target === els.drawerSettings) els.drawerSettings.classList.remove('open'); });
       els.btnCloseSettings.addEventListener('click', () => els.drawerSettings.classList.remove('open'));
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeAllOverlays();
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllOverlays(); });
+      document.addEventListener('click', (e) => {
+        if (!els.btnExamples.contains(e.target) && !els.examplesMenu.contains(e.target)) {
+          els.examplesMenu.classList.remove('open');
+        }
       });
 
       // -----------------------------------------------------------------------
@@ -3205,18 +4186,14 @@
       });
 
       els.btnSave.addEventListener('click', downloadJsonFile);
-      els.btnOpen.addEventListener('click', () => {
-        els.fileOpenInput.value = '';
-        els.fileOpenInput.click();
-      });
+      els.btnOpen.addEventListener('click', () => { els.fileOpenInput.value = ''; els.fileOpenInput.click(); });
       els.fileOpenInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
           try {
-            const parsed = JSON.parse(String(reader.result));
-            restoreProject(parsed);
+            restoreProject(JSON.parse(String(reader.result)));
             scheduleAutosave();
             showToast(`Opened "${file.name}".`);
           } catch (_) {
@@ -3226,28 +4203,30 @@
         reader.readAsText(file);
       });
 
-      els.btnExample.addEventListener('click', () => {
-        loadExamplePendulum(true);
-        showToast('Loaded IB Physics Pendulum (T² vs L) example.');
+      els.btnExamples.addEventListener('click', () => els.examplesMenu.classList.toggle('open'));
+      els.examplesMenu.querySelectorAll('.dropdown-item').forEach(item => {
+        item.addEventListener('click', () => {
+          els.examplesMenu.classList.remove('open');
+          loadExample(item.dataset.example, true);
+          showToast(`Loaded "${item.querySelector('strong').textContent}".`);
+        });
       });
 
-      els.btnSettings.addEventListener('click', () => {
-        updatePresetUrlPreview();
-        els.drawerSettings.classList.add('open');
-      });
-
+      els.btnSettings.addEventListener('click', () => { updatePresetUrlPreview(); els.drawerSettings.classList.add('open'); });
       els.btnPrivacy.addEventListener('click', () => els.modalPrivacy.classList.add('open'));
 
       els.btnExport.addEventListener('click', () => {
         els.expFilename.value = slugifyFilename(state.axes.title);
         els.expIncludeLegend.checked = state.exportOpts.includeLegend;
         els.expIncludeSummary.checked = state.exportOpts.includeSummary;
+        els.expIncludeTriangle.checked = state.exportOpts.includeTriangle && state.triangle.active;
         els.modalExport.classList.add('open');
       });
 
-      // Export Modal Controls
+      // Export Modal
       els.expIncludeLegend.addEventListener('change', () => { state.exportOpts.includeLegend = els.expIncludeLegend.checked; });
       els.expIncludeSummary.addEventListener('change', () => { state.exportOpts.includeSummary = els.expIncludeSummary.checked; });
+      els.expIncludeTriangle.addEventListener('change', () => { state.exportOpts.includeTriangle = els.expIncludeTriangle.checked; });
       document.querySelectorAll('input[name="exp-bg"]').forEach(r => {
         r.addEventListener('change', () => { if (r.checked) state.exportOpts.pngBg = r.value; });
       });
@@ -3257,15 +4236,119 @@
       els.btnCopyImageModal.addEventListener('click', copyImageToClipboard);
       els.btnCopyImageQuick.addEventListener('click', copyImageToClipboard);
 
-      // Data Tab
+      // Data Mode Switch
+      els.modeStandard.addEventListener('click', () => {
+        state.inputMode = 'standard';
+        renderTable();
+        updateAll();
+      });
+      els.modeTrials.addEventListener('click', () => {
+        state.inputMode = 'trials';
+        if (state.trialRows.length === 0) { for (let i = 0; i < 5; i++) addEmptyTrialRow(); }
+        renderTable();
+        updateAll();
+      });
+
+      els.btnAddTrial.addEventListener('click', () => {
+        if (state.trialCount >= 8) { showToast('Maximum 8 trials per row.'); return; }
+        state.trialCount++;
+        state.trialRows.forEach(r => r.trials.push(''));
+        renderTable();
+        updateAll();
+      });
+      els.btnRemTrial.addEventListener('click', () => {
+        if (state.trialCount <= 2) { showToast('Minimum 2 trials required.'); return; }
+        state.trialCount--;
+        renderTable();
+        updateAll();
+      });
+      els.btnCopyMeans.addEventListener('click', () => {
+        const newRows = [];
+        for (const r of state.trialRows) {
+          const st = computeTrialRowStats(r);
+          if (isStrictNumeric(r.x || '') && st.valid) {
+            newRows.push({ id: nextRowId++, x: r.x, dx: r.dx, y: formatNum(st.mean), dy: formatNum(st.dy) });
+          }
+        }
+        if (newRows.length === 0) { showToast('No valid trial rows to copy.'); return; }
+        state.rows = newRows;
+        state.unc.yMode = 'perRow';
+        state.inputMode = 'standard';
+        syncAllInputsFromState();
+        renderTable();
+        updateAll();
+        showToast(`Copied ${newRows.length} mean ± half-range rows to Standard table.`);
+      });
+
+      // Pasted Header Banner
+      els.btnApplyPastedHeaders.addEventListener('click', () => {
+        if (state.pastedHeaders) {
+          if (state.pastedHeaders.xLabel) state.axes.xLabel = state.pastedHeaders.xLabel;
+          if (state.pastedHeaders.yLabel) state.axes.yLabel = state.pastedHeaders.yLabel;
+          syncAllInputsFromState();
+          updateAll();
+          showToast('Updated axis labels from pasted headers.');
+        }
+        els.pasteHeaderBanner.classList.remove('visible');
+      });
+      els.btnDismissPastedHeaders.addEventListener('click', () => els.pasteHeaderBanner.classList.remove('visible'));
+
+      // Uncertainties & Table Buttons
       els.uncXMode.addEventListener('change', () => { state.unc.xMode = els.uncXMode.value; renderTable(); updateAll(); });
       els.uncXVal.addEventListener('input', () => { state.unc.xVal = els.uncXVal.value; updateAll(); });
       els.uncYMode.addEventListener('change', () => { state.unc.yMode = els.uncYMode.value; renderTable(); updateAll(); });
       els.uncYVal.addEventListener('input', () => { state.unc.yVal = els.uncYVal.value; updateAll(); });
-      els.chkPullHeaders.addEventListener('change', () => { state.pullHeaderOnPaste = els.chkPullHeaders.checked; });
-      els.btnAddRow.addEventListener('click', () => { addEmptyRow(); renderTable(); });
+      els.inpTrialFloor.addEventListener('input', () => { state.trialMinUnc = els.inpTrialFloor.value; renderTable(); updateAll(); });
 
-      // Axes & Labels Tab
+      els.btnAddRow.addEventListener('click', () => {
+        if (state.inputMode === 'trials') addEmptyTrialRow(); else addEmptyRow();
+        renderTable();
+      });
+      els.btnClearRows.addEventListener('click', () => {
+        if (state.inputMode === 'trials') { state.trialRows = []; for (let i = 0; i < 5; i++) addEmptyTrialRow(); }
+        else { state.rows = []; for (let i = 0; i < 6; i++) addEmptyRow(); }
+        renderTable();
+        updateAll();
+        showToast('Cleared table rows.');
+      });
+
+      // Transforms
+      function onTransformChange() {
+        state.transforms.x = els.selTx.value;
+        state.transforms.y = els.selTy.value;
+        state.axes.autoScale = true;
+        syncAllInputsFromState();
+        const parsed = getParsedData();
+        state.currentBounds = computeBounds(parsed.validPoints);
+        const resetCount = resetActiveHandlesNeutral(parsed.validPoints);
+        renderTable(parsed.rowErrorsMap);
+        updateAll();
+        if (resetCount > 0) showToast('Transform applied — active line handles repositioned to new range.');
+      }
+      els.selTx.addEventListener('change', onTransformChange);
+      els.selTy.addEventListener('change', onTransformChange);
+      els.btnResetTransforms.addEventListener('click', () => {
+        els.selTx.value = 'raw';
+        els.selTy.value = 'raw';
+        onTransformChange();
+      });
+      els.btnApplyLabelSuggest.addEventListener('click', () => {
+        const sx = els.labelSuggestBar.dataset.sugX;
+        const sy = els.labelSuggestBar.dataset.sugY;
+        if (sx) state.axes.xLabel = sx;
+        if (sy) state.axes.yLabel = sy;
+        syncAllInputsFromState();
+        updateAll();
+        showToast('Applied suggested axis labels.');
+      });
+      els.btnCopyTsv.addEventListener('click', () => {
+        const { validPoints } = getParsedData();
+        const lines = ['X_transformed\tdX_transformed\tY_transformed\tdY_transformed'];
+        validPoints.forEach(p => lines.push(`${formatNum(p.x)}\t${formatNum(p.dx)}\t${formatNum(p.y)}\t${formatNum(p.dy)}`));
+        copyTextToClipboard(lines.join('\n'), 'Copied transformed table (TSV) to clipboard.');
+      });
+
+      // Axes & Labels
       [els.inpTitle, els.inpXLabel, els.inpYLabel].forEach(inp => {
         inp.addEventListener('focus', () => { state.lastFocusedInput = inp; });
         inp.addEventListener('input', () => {
@@ -3296,15 +4379,7 @@
         els.symbolStrip.appendChild(b);
       });
 
-      function setIncludeOrigin(val) {
-        state.axes.includeOrigin = val;
-        els.chkOrigin.checked = val;
-        els.chkOriginQuick.checked = val;
-        updateAll();
-      }
-      els.chkOrigin.addEventListener('change', () => setIncludeOrigin(els.chkOrigin.checked));
-      els.chkOriginQuick.addEventListener('change', () => setIncludeOrigin(els.chkOriginQuick.checked));
-
+      els.chkOrigin.addEventListener('change', () => { state.axes.includeOrigin = els.chkOrigin.checked; updateAll(); });
       els.chkAutoScale.addEventListener('change', () => {
         state.axes.autoScale = els.chkAutoScale.checked;
         if (!state.axes.autoScale) {
@@ -3324,6 +4399,13 @@
         showToast('Axes auto-scaled to fit data.');
       });
 
+      els.btnResetAllHandles.addEventListener('click', () => {
+        const { validPoints } = getParsedData();
+        const n = resetActiveHandlesNeutral(validPoints);
+        updateAll();
+        showToast(n > 0 ? 'Reset active line handles.' : 'No active lines to reset.');
+      });
+
       [[els.inpXMin, 'xMin'], [els.inpXMax, 'xMax'], [els.inpYMin, 'yMin'], [els.inpYMax, 'yMax']].forEach(([inp, k]) => {
         inp.addEventListener('input', () => { state.axes[k] = inp.value; updateAll(); });
       });
@@ -3338,7 +4420,7 @@
       els.selGrid.addEventListener('change', () => setGridStyle(els.selGrid.value));
       els.setGrid.addEventListener('change', () => setGridStyle(els.setGrid.value));
 
-      // Lines & Results Tab
+      // Lines & Results
       ['best', 'max', 'min'].forEach(key => {
         const cap = key.charAt(0).toUpperCase() + key.slice(1);
         els['chkLine' + cap].addEventListener('change', () => {
@@ -3361,73 +4443,59 @@
         });
       });
 
-      els.btnCopyResults.addEventListener('click', () => {
-        copyTextToClipboard(buildPlainTextResults(), 'Results copied to clipboard.');
-      });
+      els.btnCopyResults.addEventListener('click', () => copyTextToClipboard(buildPlainTextResults(), 'Results copied to clipboard.'));
 
-      // Settings Drawer Controls
-      els.setHelpMode.addEventListener('change', () => {
-        state.settings.helpMode = els.setHelpMode.checked;
-        updatePresetUrlPreview();
+      // Gradient Triangle Controls
+      function toggleTriangle(val) {
+        state.triangle.active = val;
+        if (val && !state.lines[state.triangle.lineKey].active) {
+          const firstActive = ['best', 'max', 'min'].find(k => state.lines[k].active);
+          if (firstActive) state.triangle.lineKey = firstActive;
+        }
         updateAll();
-      });
-      els.setAutoFit.addEventListener('change', () => {
-        state.settings.autoFit = els.setAutoFit.checked;
-        updatePresetUrlPreview();
-        updateAll();
-      });
-      els.setHitFeedback.addEventListener('change', () => {
-        state.settings.hitFeedback = els.setHitFeedback.checked;
-        updatePresetUrlPreview();
-        updateAll();
-      });
+      }
+      els.chkTriangle.addEventListener('change', () => toggleTriangle(els.chkTriangle.checked));
+      els.btnTriQuick.addEventListener('click', () => toggleTriangle(!state.triangle.active));
+      els.selTriLine.addEventListener('change', () => { state.triangle.lineKey = els.selTriLine.value; updateAll(); });
+
+      // Exploratory Curve Preview
+      els.selCurve.addEventListener('change', () => { state.curve.type = els.selCurve.value; updateAll(); });
+
+      // Settings Drawer
+      els.setHelpMode.addEventListener('change', () => { state.settings.helpMode = els.setHelpMode.checked; updatePresetUrlPreview(); updateAll(); });
+      els.setAutoFit.addEventListener('change', () => { state.settings.autoFit = els.setAutoFit.checked; updatePresetUrlPreview(); updateAll(); });
+      els.setHitFeedback.addEventListener('change', () => { state.settings.hitFeedback = els.setHitFeedback.checked; updatePresetUrlPreview(); updateAll(); });
       els.setNonLinear.addEventListener('change', () => {
         state.settings.nonLinearTools = els.setNonLinear.checked;
         updatePresetUrlPreview();
-        scheduleAutosave();
-      });
-      els.setPrecMode.addEventListener('change', () => {
-        state.settings.precisionMode = els.setPrecMode.value;
-        updatePresetUrlPreview();
         updateAll();
       });
-      els.setPrecVal.addEventListener('change', () => {
-        state.settings.precisionVal = Number(els.setPrecVal.value);
-        updatePresetUrlPreview();
-        updateAll();
-      });
+      els.setPrecMode.addEventListener('change', () => { state.settings.precisionMode = els.setPrecMode.value; updatePresetUrlPreview(); updateAll(); });
+      els.setPrecVal.addEventListener('change', () => { state.settings.precisionVal = Number(els.setPrecVal.value); updatePresetUrlPreview(); updateAll(); });
 
       // Teacher Quick Presets
       els.presetIntro.addEventListener('click', () => {
         Object.assign(state.settings, { helpMode: true, autoFit: false, hitFeedback: true, nonLinearTools: false, gridStyle: 'minor' });
-        syncAllInputsFromState();
-        updateAll();
+        syncAllInputsFromState(); updateAll();
         showToast('Applied "Intro Linear Lesson" preset.');
       });
       els.presetIA.addEventListener('click', () => {
         Object.assign(state.settings, { helpMode: false, autoFit: false, hitFeedback: true, nonLinearTools: true, gridStyle: 'major' });
-        syncAllInputsFromState();
-        updateAll();
+        syncAllInputsFromState(); updateAll();
         showToast('Applied "IA / Lab Report Mode" preset.');
       });
       els.presetSelfCheck.addEventListener('click', () => {
-        Object.assign(state.settings, { helpMode: true, autoFit: true, hitFeedback: true });
-        syncAllInputsFromState();
-        updateAll();
+        Object.assign(state.settings, { helpMode: true, autoFit: true, hitFeedback: true, nonLinearTools: true });
+        syncAllInputsFromState(); updateAll();
         showToast('Applied "Self-Check Practice" preset.');
       });
-      els.btnCopyPresetUrl.addEventListener('click', () => {
-        copyTextToClipboard(els.presetUrlInput.value, 'Preset link copied to clipboard.');
-      });
+      els.btnCopyPresetUrl.addEventListener('click', () => copyTextToClipboard(els.presetUrlInput.value, 'Preset link copied to clipboard.'));
 
       // Responsive SVG Observer
       const ro = new ResizeObserver((entries) => {
         for (const entry of entries) {
           const { width, height } = entry.contentRect;
-          if (width > 0 && height > 0) {
-            state.svgSize = { width, height };
-            renderGraph();
-          }
+          if (width > 0 && height > 0) { state.svgSize = { width, height }; renderGraph(); }
         }
       });
       ro.observe(els.graphContainer);
@@ -3437,29 +4505,20 @@
       // -----------------------------------------------------------------------
       window.addEventListener('DOMContentLoaded', () => {
         const rect = els.graphContainer.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          state.svgSize = { width: rect.width, height: rect.height };
-        }
+        if (rect.width > 0 && rect.height > 0) state.svgSize = { width: rect.width, height: rect.height };
 
-        let loadedFromStorage = false;
+        let loaded = false;
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            restoreProject(JSON.parse(raw));
-            loadedFromStorage = true;
-          }
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (raw) { restoreProject(JSON.parse(raw)); loaded = true; }
         } catch (_) {}
 
-        if (!loadedFromStorage) {
-          loadExamplePendulum(false);
-        }
+        if (!loaded) loadExample('pendulum-linear', false);
 
         const presetApplied = applyUrlPresets();
         syncAllInputsFromState();
         updateAll(false);
-        if (presetApplied) {
-          showToast('Teacher preset settings applied from link.');
-        }
+        if (presetApplied) showToast('Teacher preset settings applied from link.');
       });
     })();
   </script>
