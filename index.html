@@ -1,0 +1,3467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIBgrapher — IB Physics Graphing</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET
+       Clean, neutral, publication-ready academic palette
+       ========================================================================= */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+
+      --accent: #1e3a8a;         /* Deep Navy - Best Fit & Primary UI */
+      --accent-hover: #172554;
+      --accent-soft: #eff6ff;
+
+      --max-color: #b91c1c;      /* Crimson - Max Line */
+      --min-color: #0f766e;      /* Teal - Min Line */
+
+      --error-bg: #fee2e2;
+      --error-border: #dc2626;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.18);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background-color: var(--bg-app);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       LAYOUT: TOP BAR + SPLIT WORKSPACE
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: 6px;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    .save-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .save-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .topbar-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border-light);
+      margin: 0 3px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s, color 0.14s, transform 0.05s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--bg-hover); border-color: #94a3b8; }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #ffffff; }
+
+    .btn-subtle {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .btn-subtle:hover { background: var(--bg-app); color: var(--text-main); border-color: var(--border-light); }
+
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    .btn-danger { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+    .btn-danger:hover { background: #b91c1c; border-color: #b91c1c; }
+
+    /* Main Split Workspace */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .left-panel {
+      width: 38%;
+      min-width: 340px;
+      max-width: 520px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .right-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      padding: 12px 14px;
+      gap: 10px;
+      background: var(--bg-app);
+    }
+
+    @media (max-width: 960px) {
+      .app-shell { height: auto; overflow: visible; }
+      .workspace { flex-direction: column-reverse; overflow: visible; }
+      .left-panel {
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        border-right: none;
+        border-top: 1px solid var(--border-light);
+      }
+      .right-panel { min-height: 460px; height: 64vh; }
+      .save-pill { display: none; }
+    }
+
+    /* =========================================================================
+       LEFT PANEL TABS & FORMS
+       ========================================================================= */
+    .tabs-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      padding: 0 8px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 11px 8px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.14s, border-color 0.14s;
+    }
+    .tab-btn:hover { color: var(--text-main); }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: var(--bg-surface);
+    }
+
+    .tab-content {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 28px;
+    }
+    .tab-content.active { display: block; }
+
+    .section-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 0 0 10px 0;
+    }
+
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.15);
+    }
+
+    input.invalid {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: #991b1b;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* =========================================================================
+       DATA TABLE
+       ========================================================================= */
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .paste-hint {
+      font-size: 11.5px;
+      color: var(--text-light);
+      margin: 8px 0 0 0;
+    }
+
+    .data-table-wrap {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      background: var(--bg-surface);
+    }
+
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .data-table th {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+      white-space: nowrap;
+    }
+    .data-table td {
+      padding: 3px 4px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .row-num {
+      width: 28px;
+      text-align: center;
+      color: var(--text-light);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      user-select: none;
+    }
+
+    .cell-input {
+      width: 100%;
+      min-width: 56px;
+      padding: 5px 6px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-main);
+    }
+    .cell-input:hover { background: var(--bg-subtle); border-color: var(--border-light); }
+    .cell-input:focus {
+      outline: none;
+      background: var(--bg-surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.14);
+    }
+    .cell-input.invalid {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: #991b1b;
+    }
+
+    .del-row-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: var(--text-light);
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      line-height: 1;
+    }
+    .del-row-btn:hover { background: var(--error-bg); color: var(--error-border); }
+
+    .status-banner {
+      margin-top: 8px;
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+    .status-banner.error { display: block; background: var(--error-bg); color: #991b1b; border: 1px solid #fecaca; }
+    .status-banner.info { display: block; background: var(--accent-soft); color: var(--accent); border: 1px solid #bfdbfe; }
+
+    /* =========================================================================
+       SPECIAL SYMBOL STRIP
+       ========================================================================= */
+    .symbol-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .sym-btn {
+      min-width: 30px;
+      height: 28px;
+      padding: 0 6px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .sym-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    /* =========================================================================
+       LINES & RESULTS TAB
+       ========================================================================= */
+    .line-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .line-card.active-best { border-left: 4px solid var(--accent); }
+    .line-card.active-max  { border-left: 4px solid var(--max-color); }
+    .line-card.active-min  { border-left: 4px solid var(--min-color); }
+
+    .line-card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .line-swatch {
+      display: inline-block;
+      width: 22px;
+      height: 0;
+      border-top-width: 3px;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+    .swatch-best { border-top-style: solid; border-top-color: var(--accent); }
+    .swatch-max  { border-top-style: dashed; border-top-color: var(--max-color); }
+    .swatch-min  { border-top-style: dotted; border-top-color: var(--min-color); }
+
+    .line-readout {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-light);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .line-readout-eq { font-weight: 700; font-size: 13px; }
+    .line-readout-vals { display: flex; gap: 14px; color: var(--text-muted); font-size: 12px; }
+
+    .summary-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      padding: 4px 0;
+      font-size: 12.5px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-val { font-family: var(--font-mono); font-weight: 600; color: var(--text-main); text-align: right; }
+
+    .autofit-box {
+      background: #f8fafc;
+      border: 1px dashed #6366f1;
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      margin-top: 12px;
+      display: none;
+    }
+    .autofit-box.visible { display: block; }
+
+    /* =========================================================================
+       RIGHT PANEL: TOOLBAR, HELP BAR & SVG GRAPH
+       ========================================================================= */
+    .canvas-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 7px 12px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .canvas-toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .instruction-pill {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Help Mode Coaching Bar */
+    .help-bar {
+      display: none;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font-size: 12.5px;
+      flex-shrink: 0;
+    }
+    .help-bar.visible { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .help-bar.all-good {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+    .help-bar-title { font-weight: 700; white-space: nowrap; }
+    .help-list {
+      margin: 0;
+      padding-left: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 18px;
+    }
+
+    .graph-card {
+      flex: 1;
+      min-height: 350px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+    }
+
+    #graph-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .drag-handle { cursor: grab; }
+    .drag-handle.dragging { cursor: grabbing; }
+
+    /* =========================================================================
+       MODALS & SETTINGS SLIDE-OVER DRAWER
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-light);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title { margin: 0; font-size: 16.5px; font-weight: 700; }
+
+    .icon-close-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-close-btn:hover { background: var(--bg-app); color: var(--text-main); }
+
+    .modal-body { margin: 0 0 16px 0; color: var(--text-muted); font-size: 13.5px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .info-section {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .info-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .info-section h4 { margin: 0 0 5px 0; font-size: 13.5px; color: var(--text-main); }
+    .info-section p, .info-section li { margin: 0; font-size: 13px; color: var(--text-muted); }
+    .info-section ul { margin: 4px 0 0 0; padding-left: 18px; }
+    .formula-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      padding: 3px 7px;
+      border-radius: 5px;
+      color: var(--text-main);
+      margin: 3px 4px 3px 0;
+    }
+
+    /* Settings Slide-Over Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: none;
+      justify-content: flex-end;
+      z-index: 105;
+    }
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer-panel {
+      width: 390px;
+      max-width: 94vw;
+      height: 100%;
+      background: var(--bg-surface);
+      box-shadow: -8px 0 30px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .drawer-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 28px;
+    }
+
+    .setting-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .setting-item:last-child { border-bottom: none; }
+    .setting-desc { font-size: 12px; color: var(--text-light); margin-top: 3px; }
+
+    .preset-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 10px 0;
+    }
+
+    .url-preview-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 140;
+      pointer-events: none;
+    }
+    .toast {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 340px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =======================================================================
+         TOP BAR
+         ======================================================================= -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M2 13.5H14M2.5 2V13.5" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M4 11L12.5 4" stroke="#93c5fd" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="5.5" cy="9.5" r="1.4" fill="white"/>
+              <circle cx="8.5" cy="7.3" r="1.4" fill="white"/>
+              <circle cx="11.5" cy="4.8" r="1.4" fill="white"/>
+            </svg>
+          </div>
+          <h1 class="brand-title">PIBgrapher</h1>
+          <span class="save-pill" id="save-status-pill" title="Automatically saved in this browser">
+            <span class="save-dot"></span>
+            <span id="save-status-text">Saved locally</span>
+          </span>
+        </div>
+
+        <button class="btn" id="btn-new" title="Start a blank graph">New</button>
+        <button class="btn" id="btn-open" title="Open a saved .json project file">Open File</button>
+        <input type="file" id="file-open-input" accept=".json,application/json" style="display:none;" />
+        <button class="btn" id="btn-save" title="Download a .json project file">Save File</button>
+        <button class="btn" id="btn-example" title="Load IB Physics Pendulum T² vs L example">Try Example Data</button>
+      </div>
+
+      <div class="topbar-right">
+        <button class="btn btn-subtle" id="btn-settings" title="Teacher & display settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Settings</span>
+        </button>
+        <button class="btn btn-subtle" id="btn-privacy">About / Privacy</button>
+        <div class="topbar-divider" aria-hidden="true"></div>
+        <button class="btn btn-primary" id="btn-export">Export</button>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         MAIN SPLIT WORKSPACE
+         ======================================================================= -->
+    <main class="workspace">
+      <!-- LEFT PANEL: 3 TABS -->
+      <aside class="left-panel">
+        <nav class="tabs-bar" role="tablist">
+          <button class="tab-btn active" role="tab" data-tab="data" aria-selected="true">1. Data</button>
+          <button class="tab-btn" role="tab" data-tab="axes" aria-selected="false">2. Axes &amp; Labels</button>
+          <button class="tab-btn" role="tab" data-tab="lines" aria-selected="false">3. Lines &amp; Results</button>
+        </nav>
+
+        <!-- TAB 1: DATA -->
+        <section class="tab-content active" id="tab-data" role="tabpanel">
+          <div class="section-card">
+            <h2 class="section-title">Uncertainty Modes</h2>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="unc-x-mode">X Uncertainty (Δx)</label>
+                <select id="unc-x-mode">
+                  <option value="none">None</option>
+                  <option value="constant">Same for all (±)</option>
+                  <option value="perRow">Different per row (±)</option>
+                  <option value="percent">Percentage (%)</option>
+                </select>
+                <input type="text" id="unc-x-val" placeholder="e.g. 0.01" style="margin-top:4px;" />
+              </div>
+
+              <div class="field">
+                <label for="unc-y-mode">Y Uncertainty (Δy)</label>
+                <select id="unc-y-mode">
+                  <option value="none">None</option>
+                  <option value="constant">Same for all (±)</option>
+                  <option value="perRow">Different per row (±)</option>
+                  <option value="percent">Percentage (%)</option>
+                </select>
+                <input type="text" id="unc-y-val" placeholder="e.g. 0.12" style="margin-top:4px;" />
+              </div>
+            </div>
+          </div>
+
+          <div class="table-toolbar">
+            <label class="checkbox-row" style="font-size:12px;">
+              <input type="checkbox" id="chk-pull-headers" checked />
+              <span>First pasted row is axis labels</span>
+            </label>
+            <button class="btn btn-sm" id="btn-add-row">+ Add Row</button>
+          </div>
+
+          <div class="data-table-wrap">
+            <table class="data-table" id="data-table">
+              <thead id="data-thead"></thead>
+              <tbody id="data-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="data-status" class="status-banner"></div>
+          <p class="paste-hint">
+            Tip: Click any cell and paste 2–4 columns from Google Sheets or Excel. Use <strong>Tab</strong> / <strong>Shift+Tab</strong> and <strong>Enter</strong> to navigate.
+          </p>
+        </section>
+
+        <!-- TAB 2: AXES & LABELS -->
+        <section class="tab-content" id="tab-axes" role="tabpanel">
+          <div class="section-card">
+            <h2 class="section-title">Title &amp; Axis Labels</h2>
+            <div class="field">
+              <label for="inp-title">Graph Title</label>
+              <input type="text" id="inp-title" placeholder="e.g. Period squared vs. Pendulum Length" />
+            </div>
+            <div class="field">
+              <label for="inp-xlabel">X-Axis Label</label>
+              <input type="text" id="inp-xlabel" placeholder="Length, L / m" />
+            </div>
+            <div class="field">
+              <label for="inp-ylabel">Y-Axis Label</label>
+              <input type="text" id="inp-ylabel" placeholder="Period squared, T² / s²" />
+            </div>
+
+            <div class="field" style="margin-top:10px;">
+              <label>Insert Special Symbol (at cursor)</label>
+              <div class="symbol-strip" id="symbol-strip"></div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <h2 class="section-title">Scale &amp; Grid</h2>
+            <div class="field">
+              <label class="checkbox-row">
+                <input type="checkbox" id="chk-origin" checked />
+                <span>Include Origin (0, 0)</span>
+              </label>
+            </div>
+            <div class="field">
+              <label class="checkbox-row">
+                <input type="checkbox" id="chk-autoscale" checked />
+                <span>Auto-Scale Axes</span>
+              </label>
+            </div>
+
+            <div class="form-grid-2" style="margin-top:8px;">
+              <div class="field">
+                <label for="inp-xmin">X Min</label>
+                <input type="number" step="any" id="inp-xmin" placeholder="Auto" />
+              </div>
+              <div class="field">
+                <label for="inp-xmax">X Max</label>
+                <input type="number" step="any" id="inp-xmax" placeholder="Auto" />
+              </div>
+              <div class="field">
+                <label for="inp-ymin">Y Min</label>
+                <input type="number" step="any" id="inp-ymin" placeholder="Auto" />
+              </div>
+              <div class="field">
+                <label for="inp-ymax">Y Max</label>
+                <input type="number" step="any" id="inp-ymax" placeholder="Auto" />
+              </div>
+            </div>
+
+            <div class="field" style="margin-top:12px;">
+              <label for="sel-grid">Grid Style</label>
+              <select id="sel-grid">
+                <option value="major">Clean Major Grid</option>
+                <option value="minor">Graph-Paper Major + Minor (5×5)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: LINES & RESULTS -->
+        <section class="tab-content" id="tab-lines" role="tabpanel">
+          <div class="line-card" id="card-best">
+            <div class="line-card-header">
+              <label class="checkbox-row" style="font-weight:600;">
+                <input type="checkbox" id="chk-line-best" />
+                <span class="line-swatch swatch-best"></span>
+                <span>Best Fit Line</span>
+              </label>
+              <button class="btn btn-sm" id="btn-reset-best" style="display:none;">Reset handles</button>
+            </div>
+            <div class="line-readout" id="readout-best" style="display:none;"></div>
+          </div>
+
+          <div class="line-card" id="card-max">
+            <div class="line-card-header">
+              <label class="checkbox-row" style="font-weight:600;">
+                <input type="checkbox" id="chk-line-max" />
+                <span class="line-swatch swatch-max"></span>
+                <span>Max Line</span>
+              </label>
+              <button class="btn btn-sm" id="btn-reset-max" style="display:none;">Reset handles</button>
+            </div>
+            <div class="line-readout" id="readout-max" style="display:none;"></div>
+          </div>
+
+          <div class="line-card" id="card-min">
+            <div class="line-card-header">
+              <label class="checkbox-row" style="font-weight:600;">
+                <input type="checkbox" id="chk-line-min" />
+                <span class="line-swatch swatch-min"></span>
+                <span>Min Line</span>
+              </label>
+              <button class="btn btn-sm" id="btn-reset-min" style="display:none;">Reset handles</button>
+            </div>
+            <div class="line-readout" id="readout-min" style="display:none;"></div>
+          </div>
+
+          <!-- IB Physics Uncertainties Summary -->
+          <div class="summary-box">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+              <h2 class="section-title" style="margin:0;">IB Physics Uncertainties</h2>
+              <button class="btn btn-sm btn-primary" id="btn-copy-results">Copy Results</button>
+            </div>
+            <div id="summary-body" style="font-size:12.5px; color:var(--text-muted);">
+              Enable both <strong>Max</strong> and <strong>Min</strong> lines to calculate half-range uncertainties (Δm, Δc).
+            </div>
+          </div>
+
+          <!-- Optional Reference Auto-Fit (OLS) when enabled in Settings -->
+          <div class="autofit-box" id="autofit-box">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <h2 class="section-title" style="margin:0; color:#4338ca;">Reference Auto-Fit (OLS)</h2>
+              <span style="font-size:11px; color:#6366f1; font-weight:600;">Not exported</span>
+            </div>
+            <div id="autofit-body" style="font-family:var(--font-mono); font-size:12px; color:var(--text-main);"></div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- RIGHT PANEL: TOOLBAR, HELP BAR & INTERACTIVE SVG -->
+      <section class="right-panel">
+        <div class="canvas-toolbar">
+          <div class="canvas-toolbar-left">
+            <button class="btn btn-sm btn-primary" id="btn-copy-image-quick" title="Copy high-res PNG to clipboard">Copy Image</button>
+            <button class="btn btn-sm" id="btn-autoscale-quick">Auto-Scale</button>
+            <label class="checkbox-row" style="font-size:12.5px; font-weight:500;">
+              <input type="checkbox" id="chk-origin-quick" checked />
+              <span>Include (0,0)</span>
+            </label>
+          </div>
+          <div class="instruction-pill">Drag circular handles to position lines</div>
+        </div>
+
+        <!-- Help Mode Coaching Strip (shown only when Help Mode is ON) -->
+        <div class="help-bar" id="help-bar" role="status"></div>
+
+        <div class="graph-card" id="graph-container">
+          <svg id="graph-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive IB Physics Graph"></svg>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: NEW GRAPH CONFIRMATION
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-new" role="dialog" aria-modal="true" aria-labelledby="modal-new-title">
+    <div class="modal-box" style="max-width:430px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-new-title">Start a New Blank Graph?</h3>
+        <button class="icon-close-btn" data-close-modal="modal-new" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-body">
+        This will clear your current data table, axis labels, and manual line positions from this browser. Save a <code>.json</code> file first if you want to reopen this graph later.
+      </p>
+      <div class="modal-actions">
+        <button class="btn" data-close-modal="modal-new">Cancel</button>
+        <button class="btn" id="btn-new-save-first">Save .json First</button>
+        <button class="btn btn-danger" id="btn-confirm-new">Start Blank Graph</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: EXPORT (PNG / JPG / VECTOR PDF / COPY IMAGE)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-export" role="dialog" aria-modal="true" aria-labelledby="modal-export-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-export-title">Export Publication-Ready Graph</h3>
+        <button class="icon-close-btn" data-close-modal="modal-export" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="field">
+        <label for="exp-filename">Filename (without extension)</label>
+        <input type="text" id="exp-filename" placeholder="pibgrapher-graph" />
+      </div>
+
+      <div class="section-card" style="margin-top:12px; margin-bottom:12px;">
+        <h4 class="section-title">Export Content</h4>
+        <div class="field">
+          <label class="checkbox-row">
+            <input type="checkbox" id="exp-include-legend" checked />
+            <span>Include Legend (placed outside plot area)</span>
+          </label>
+        </div>
+        <div class="field">
+          <label class="checkbox-row">
+            <input type="checkbox" id="exp-include-summary" />
+            <span>Include Equation &amp; Gradient Summary Box (below plot)</span>
+          </label>
+        </div>
+        <div class="field" style="margin-top:8px;">
+          <label>PNG Background</label>
+          <div class="radio-group">
+            <label class="checkbox-row" style="font-size:12.5px;">
+              <input type="radio" name="exp-bg" value="white" checked />
+              <span>White</span>
+            </label>
+            <label class="checkbox-row" style="font-size:12.5px;">
+              <input type="radio" name="exp-bg" value="transparent" />
+              <span>Transparent</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:12px; color:var(--text-light); margin-bottom:6px;" id="exp-meta-note">
+        Raster exports render at 2400 × 1560 px (~300 DPI). Drag handles, hit-feedback, and Auto-Fit reference lines are never exported.
+      </div>
+
+      <div class="export-grid">
+        <button class="btn btn-primary" id="btn-dl-png">Download PNG (~300 DPI)</button>
+        <button class="btn" id="btn-dl-jpg">Download JPG (~300 DPI)</button>
+        <button class="btn" id="btn-dl-pdf">Download Vector PDF</button>
+        <button class="btn" id="btn-copy-image-modal">Copy Image to Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: ABOUT / PRIVACY
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-privacy" role="dialog" aria-modal="true" aria-labelledby="modal-privacy-title">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-privacy-title">About PIBgrapher &amp; Privacy</h3>
+        <button class="icon-close-btn" data-close-modal="modal-privacy" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="info-section">
+        <h4>Privacy &amp; School IT Information</h4>
+        <p>
+          PIBgrapher runs <strong>100% locally in your web browser</strong>. There are no student or teacher logins, no accounts, no analytics or tracking scripts, no ads, no external CDNs, and no external servers storing student data. It works offline once loaded.
+        </p>
+      </div>
+
+      <div class="info-section">
+        <h4>How Saving Works</h4>
+        <p>
+          Your active graph is automatically backed up in this browser's <code>localStorage</code> so accidental refreshes do not lose work. Use <strong>Save File</strong> to download a small <code>.json</code> project file that you can store in Google Drive or Google Classroom and reopen on any device via <strong>Open File</strong>.
+        </p>
+      </div>
+
+      <div class="info-section">
+        <h4>IB Physics Uncertainty Formulas</h4>
+        <div>
+          <span class="formula-pill">Δm = |m_max − m_min| / 2</span>
+          <span class="formula-pill">Δc = |c_max − c_min| / 2</span>
+          <span class="formula-pill">% unc = (Δm / |m|) × 100%</span>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h4>Quick Tips</h4>
+        <ul>
+          <li>Paste 2–4 columns directly from Google Sheets or Excel into any table cell.</li>
+          <li>Use <strong>Tab</strong> / <strong>Shift+Tab</strong> and <strong>Enter</strong> to move smoothly through the table.</li>
+          <li>Drag the circular handles on the graph to place Best Fit, Max, and Min lines manually.</li>
+        </ul>
+      </div>
+
+      <div class="modal-actions" style="margin-top:14px;">
+        <button class="btn btn-primary" data-close-modal="modal-privacy">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SLIDE-OVER DRAWER: SETTINGS & TEACHER URL PRESETS
+       ========================================================================= -->
+  <div class="drawer-backdrop" id="drawer-settings" role="dialog" aria-modal="true" aria-labelledby="drawer-settings-title">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h3 class="modal-title" id="drawer-settings-title">Settings &amp; Teacher Presets</h3>
+        <button class="icon-close-btn" id="btn-close-settings" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="setting-item">
+          <label class="checkbox-row" style="font-weight:600;">
+            <input type="checkbox" id="set-help-mode" />
+            <span>Help Mode (IB Coaching Nudges)</span>
+          </label>
+          <div class="setting-desc">Shows live tips above the graph for missing units, titles, or lines missing error-bar boxes.</div>
+        </div>
+
+        <div class="setting-item">
+          <label class="checkbox-row" style="font-weight:600;">
+            <input type="checkbox" id="set-autofit" />
+            <span>Check-My-Work Auto-Fit (OLS)</span>
+          </label>
+          <div class="setting-desc">Displays a faint least-squares reference line and R² readout (never exported, never moves manual handles).</div>
+        </div>
+
+        <div class="setting-item">
+          <label class="checkbox-row" style="font-weight:600;">
+            <input type="checkbox" id="set-hit-feedback" checked />
+            <span>Error-Bar Hit Feedback (Subtle)</span>
+          </label>
+          <div class="setting-desc">Softly highlights missed error-bar boxes only while dragging a line (no snapping, never exported).</div>
+        </div>
+
+        <div class="setting-item">
+          <label class="checkbox-row" style="font-weight:600;">
+            <input type="checkbox" id="set-nonlinear" checked />
+            <span>Non-Linear Tools</span>
+          </label>
+          <div class="setting-desc">Axis transforms arrive in Pass 3 — toggle and URL preset are ready now.</div>
+        </div>
+
+        <div class="setting-item">
+          <div class="field">
+            <label for="set-grid">Graph-Paper Grid</label>
+            <select id="set-grid">
+              <option value="major">Clean Major Grid</option>
+              <option value="minor">Graph-Paper Major + Minor (5×5)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="set-prec-mode">Display Precision</label>
+              <select id="set-prec-mode">
+                <option value="sig">Significant Figures</option>
+                <option value="dec">Decimal Places</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="set-prec-val">Digits</label>
+              <select id="set-prec-val">
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+            </div>
+          </div>
+          <div class="setting-desc">Controls readout display only; underlying calculations keep full precision.</div>
+        </div>
+
+        <!-- Teacher URL Presets -->
+        <div class="section-card" style="margin-top:16px;">
+          <h4 class="section-title">Shareable Teacher URL Presets</h4>
+          <div class="setting-desc" style="margin-top:0;">
+            Click a classroom preset or customize toggles above, then copy the link to share with students (no logins needed).
+          </div>
+          <div class="preset-btns">
+            <button class="btn btn-sm" id="preset-intro">Intro Linear Lesson</button>
+            <button class="btn btn-sm" id="preset-ia">IA / Lab Report Mode</button>
+            <button class="btn btn-sm" id="preset-selfcheck">Self-Check Practice</button>
+          </div>
+          <div class="url-preview-row">
+            <input type="text" id="preset-url-input" readonly style="font-family:var(--font-mono); font-size:11.5px;" />
+            <button class="btn btn-sm btn-primary" id="btn-copy-preset-url">Copy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       PIBgrapher — Pass 2 (Single-File, Zero-Dependency IB Physics Grapher)
+       Plain Vanilla JS + Native SVG + Pure-JS Vector PDF 1.4 Generator
+       ========================================================================= */
+    (function () {
+      'use strict';
+
+      // -----------------------------------------------------------------------
+      // CONSTANTS
+      // -----------------------------------------------------------------------
+      const STORAGE_KEY = 'pibgrapher_state_v2';
+      const SYMBOLS = ['²', '³', '⁻¹', '⁻²', 'Δ', '±', 'μ', 'θ', 'Ω', '√', 'π'];
+
+      const LINE_META = {
+        best: { label: 'Best Fit', color: '#1e3a8a', rgb: [0.118, 0.227, 0.541], dash: '',        pdfDash: '[] 0 d',          width: 2.4 },
+        max:  { label: 'Max Line', color: '#b91c1c', rgb: [0.725, 0.110, 0.110], dash: '8 5',     pdfDash: '[6 4] 0 d',       width: 2.1 },
+        min:  { label: 'Min Line', color: '#0f766e', rgb: [0.059, 0.463, 0.431], dash: '2.5 4.5', pdfDash: '[1.8 3.5] 0 d',   width: 2.2 }
+      };
+
+      let nextRowId = 1;
+      let autosaveTimer = null;
+
+      // -----------------------------------------------------------------------
+      // APPLICATION STATE
+      // -----------------------------------------------------------------------
+      const state = {
+        rows: [],
+        unc: {
+          xMode: 'constant',
+          xVal: '0.01',
+          yMode: 'perRow',
+          yVal: '0.12'
+        },
+        pullHeaderOnPaste: true,
+        axes: {
+          title: '',
+          xLabel: '',
+          yLabel: '',
+          autoScale: true,
+          xMin: '',
+          xMax: '',
+          yMin: '',
+          yMax: '',
+          includeOrigin: true
+        },
+        lines: {
+          best: { active: false, p1: null, p2: null },
+          max:  { active: false, p1: null, p2: null },
+          min:  { active: false, p1: null, p2: null }
+        },
+        settings: {
+          helpMode: false,
+          autoFit: false,
+          hitFeedback: true,
+          nonLinearTools: true,
+          gridStyle: 'major',     // 'major' | 'minor'
+          precisionMode: 'sig',   // 'sig' | 'dec'
+          precisionVal: 3         // 2..5
+        },
+        exportOpts: {
+          includeLegend: true,
+          includeSummary: false,
+          pngBg: 'white'          // 'white' | 'transparent'
+        },
+        drag: null,
+        lastFocusedInput: null,
+        svgSize: { width: 800, height: 520 },
+        currentBounds: { xMin: 0, xMax: 10, yMin: 0, yMax: 10 },
+        plotRect: { left: 76, top: 56, right: 28, bottom: 58, width: 696, height: 406 }
+      };
+
+      // -----------------------------------------------------------------------
+      // DOM REFERENCES
+      // -----------------------------------------------------------------------
+      const els = {
+        saveStatusText: document.getElementById('save-status-text'),
+        btnNew: document.getElementById('btn-new'),
+        btnOpen: document.getElementById('btn-open'),
+        fileOpenInput: document.getElementById('file-open-input'),
+        btnSave: document.getElementById('btn-save'),
+        btnExample: document.getElementById('btn-example'),
+        btnSettings: document.getElementById('btn-settings'),
+        btnPrivacy: document.getElementById('btn-privacy'),
+        btnExport: document.getElementById('btn-export'),
+
+        tabBtns: document.querySelectorAll('.tab-btn'),
+        tabContents: document.querySelectorAll('.tab-content'),
+
+        uncXMode: document.getElementById('unc-x-mode'),
+        uncXVal: document.getElementById('unc-x-val'),
+        uncYMode: document.getElementById('unc-y-mode'),
+        uncYVal: document.getElementById('unc-y-val'),
+        chkPullHeaders: document.getElementById('chk-pull-headers'),
+        btnAddRow: document.getElementById('btn-add-row'),
+        dataThead: document.getElementById('data-thead'),
+        dataTbody: document.getElementById('data-tbody'),
+        dataStatus: document.getElementById('data-status'),
+
+        inpTitle: document.getElementById('inp-title'),
+        inpXLabel: document.getElementById('inp-xlabel'),
+        inpYLabel: document.getElementById('inp-ylabel'),
+        symbolStrip: document.getElementById('symbol-strip'),
+        chkOrigin: document.getElementById('chk-origin'),
+        chkOriginQuick: document.getElementById('chk-origin-quick'),
+        chkAutoScale: document.getElementById('chk-autoscale'),
+        btnAutoScaleQuick: document.getElementById('btn-autoscale-quick'),
+        btnCopyImageQuick: document.getElementById('btn-copy-image-quick'),
+        inpXMin: document.getElementById('inp-xmin'),
+        inpXMax: document.getElementById('inp-xmax'),
+        inpYMin: document.getElementById('inp-ymin'),
+        inpYMax: document.getElementById('inp-ymax'),
+        selGrid: document.getElementById('sel-grid'),
+
+        chkLineBest: document.getElementById('chk-line-best'),
+        chkLineMax: document.getElementById('chk-line-max'),
+        chkLineMin: document.getElementById('chk-line-min'),
+        btnResetBest: document.getElementById('btn-reset-best'),
+        btnResetMax: document.getElementById('btn-reset-max'),
+        btnResetMin: document.getElementById('btn-reset-min'),
+        readoutBest: document.getElementById('readout-best'),
+        readoutMax: document.getElementById('readout-max'),
+        readoutMin: document.getElementById('readout-min'),
+        cardBest: document.getElementById('card-best'),
+        cardMax: document.getElementById('card-max'),
+        cardMin: document.getElementById('card-min'),
+        summaryBody: document.getElementById('summary-body'),
+        btnCopyResults: document.getElementById('btn-copy-results'),
+        autofitBox: document.getElementById('autofit-box'),
+        autofitBody: document.getElementById('autofit-body'),
+
+        helpBar: document.getElementById('help-bar'),
+        graphContainer: document.getElementById('graph-container'),
+        graphSvg: document.getElementById('graph-svg'),
+
+        modalNew: document.getElementById('modal-new'),
+        btnNewSaveFirst: document.getElementById('btn-new-save-first'),
+        btnConfirmNew: document.getElementById('btn-confirm-new'),
+
+        modalExport: document.getElementById('modal-export'),
+        expFilename: document.getElementById('exp-filename'),
+        expIncludeLegend: document.getElementById('exp-include-legend'),
+        expIncludeSummary: document.getElementById('exp-include-summary'),
+        expMetaNote: document.getElementById('exp-meta-note'),
+        btnDlPng: document.getElementById('btn-dl-png'),
+        btnDlJpg: document.getElementById('btn-dl-jpg'),
+        btnDlPdf: document.getElementById('btn-dl-pdf'),
+        btnCopyImageModal: document.getElementById('btn-copy-image-modal'),
+
+        modalPrivacy: document.getElementById('modal-privacy'),
+
+        drawerSettings: document.getElementById('drawer-settings'),
+        btnCloseSettings: document.getElementById('btn-close-settings'),
+        setHelpMode: document.getElementById('set-help-mode'),
+        setAutoFit: document.getElementById('set-autofit'),
+        setHitFeedback: document.getElementById('set-hit-feedback'),
+        setNonLinear: document.getElementById('set-nonlinear'),
+        setGrid: document.getElementById('set-grid'),
+        setPrecMode: document.getElementById('set-prec-mode'),
+        setPrecVal: document.getElementById('set-prec-val'),
+        presetIntro: document.getElementById('preset-intro'),
+        presetIA: document.getElementById('preset-ia'),
+        presetSelfCheck: document.getElementById('preset-selfcheck'),
+        presetUrlInput: document.getElementById('preset-url-input'),
+        btnCopyPresetUrl: document.getElementById('btn-copy-preset-url'),
+
+        toastContainer: document.getElementById('toast-container')
+      };
+
+      // -----------------------------------------------------------------------
+      // UTILITIES: TOAST, CLIPBOARD, NUMBER FORMATTING
+      // -----------------------------------------------------------------------
+      function showToast(message) {
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.textContent = message;
+        els.toastContainer.appendChild(t);
+        requestAnimationFrame(() => t.classList.add('show'));
+        setTimeout(() => {
+          t.classList.remove('show');
+          setTimeout(() => t.remove(), 220);
+        }, 2900);
+      }
+
+      function copyTextToClipboard(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        ta.remove();
+        if (ok) {
+          showToast(successMsg);
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(successMsg))
+            .catch(() => showToast('Could not copy automatically.'));
+        } else {
+          showToast('Could not copy automatically.');
+        }
+      }
+
+      function isStrictNumeric(str) {
+        if (typeof str !== 'string') return false;
+        const s = str.trim();
+        if (s === '') return false;
+        return Number.isFinite(Number(s));
+      }
+
+      function slugifyFilename(title) {
+        const base = (title || '').trim().toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        return base || 'pibgrapher-graph';
+      }
+
+      function formatNum(val) {
+        if (!Number.isFinite(val)) return '—';
+        const mode = state.settings.precisionMode;
+        const p = Math.max(2, Math.min(5, Number(state.settings.precisionVal) || 3));
+        if (Math.abs(val) < 1e-12) {
+          return mode === 'dec' ? (0).toFixed(p) : '0';
+        }
+        if (mode === 'dec') {
+          if (Math.abs(val) >= 1e6 || Math.abs(val) < 1e-4) {
+            return val.toExponential(p).replace('e+', '×10^').replace('e', '×10^');
+          }
+          return val.toFixed(p);
+        }
+        // Significant figures
+        const abs = Math.abs(val);
+        if (abs >= 1e5 || abs < 1e-3) {
+          return val.toExponential(p - 1).replace('e+', '×10^').replace('e', '×10^');
+        }
+        return Number(val.toPrecision(p)).toString();
+      }
+
+      function formatTick(val) {
+        if (Math.abs(val) < 1e-12) return '0';
+        const abs = Math.abs(val);
+        if (abs >= 1e5 || abs < 1e-3) return val.toExponential(1);
+        return parseFloat(val.toPrecision(6)).toString();
+      }
+
+      function niceStep(range, targetTicks) {
+        if (range <= 0 || !Number.isFinite(range)) return 1;
+        const rough = range / Math.max(1, targetTicks);
+        const exp = Math.floor(Math.log10(rough));
+        const mag = Math.pow(10, exp);
+        const norm = rough / mag;
+        let nice;
+        if (norm <= 1.5) nice = 1;
+        else if (norm <= 3) nice = 2;
+        else if (norm <= 7) nice = 5;
+        else nice = 10;
+        return nice * mag;
+      }
+
+      function generateTicks(min, max, targetTicks) {
+        const step = niceStep(max - min, targetTicks);
+        const start = Math.ceil((min - 1e-12) / step) * step;
+        const ticks = [];
+        let guard = 0;
+        for (let v = start; v <= max + step * 1e-6 && guard < 120; v += step, guard++) {
+          const clean = Math.abs(v) < step * 1e-9 ? 0 : v;
+          if (clean >= min - step * 1e-6 && clean <= max + step * 1e-6) {
+            ticks.push(clean);
+          }
+        }
+        return { ticks, step };
+      }
+
+      // -----------------------------------------------------------------------
+      // DATA PARSING, OLS AUTO-FIT & LINE MATH
+      // -----------------------------------------------------------------------
+      function getParsedData() {
+        const validPoints = [];
+        let invalidCellCount = 0;
+
+        const xValOk = state.unc.xMode === 'none' || state.unc.xMode === 'perRow' ||
+          state.unc.xVal.trim() === '' || (isStrictNumeric(state.unc.xVal) && Number(state.unc.xVal) >= 0);
+        const yValOk = state.unc.yMode === 'none' || state.unc.yMode === 'perRow' ||
+          state.unc.yVal.trim() === '' || (isStrictNumeric(state.unc.yVal) && Number(state.unc.yVal) >= 0);
+
+        els.uncXVal.classList.toggle('invalid', !xValOk);
+        els.uncYVal.classList.toggle('invalid', !yValOk);
+
+        const xConst = xValOk && isStrictNumeric(state.unc.xVal) ? Number(state.unc.xVal) : 0;
+        const yConst = yValOk && isStrictNumeric(state.unc.yVal) ? Number(state.unc.yVal) : 0;
+
+        for (const row of state.rows) {
+          const xStr = (row.x || '').trim();
+          const yStr = (row.y || '').trim();
+          const dxStr = (row.dx || '').trim();
+          const dyStr = (row.dy || '').trim();
+
+          if (xStr === '' && yStr === '' && dxStr === '' && dyStr === '') continue;
+
+          const xOk = isStrictNumeric(xStr);
+          const yOk = isStrictNumeric(yStr);
+          const dxOk = state.unc.xMode !== 'perRow' || dxStr === '' || (isStrictNumeric(dxStr) && Number(dxStr) >= 0);
+          const dyOk = state.unc.yMode !== 'perRow' || dyStr === '' || (isStrictNumeric(dyStr) && Number(dyStr) >= 0);
+
+          if (!xOk && xStr !== '') invalidCellCount++;
+          if (!yOk && yStr !== '') invalidCellCount++;
+          if (!dxOk) invalidCellCount++;
+          if (!dyOk) invalidCellCount++;
+
+          if (xOk && yOk && dxOk && dyOk) {
+            const x = Number(xStr);
+            const y = Number(yStr);
+            let dx = 0;
+            if (state.unc.xMode === 'constant') dx = xConst;
+            else if (state.unc.xMode === 'perRow') dx = dxStr === '' ? 0 : Number(dxStr);
+            else if (state.unc.xMode === 'percent') dx = Math.abs(x) * (xConst / 100);
+
+            let dy = 0;
+            if (state.unc.yMode === 'constant') dy = yConst;
+            else if (state.unc.yMode === 'perRow') dy = dyStr === '' ? 0 : Number(dyStr);
+            else if (state.unc.yMode === 'percent') dy = Math.abs(y) * (yConst / 100);
+
+            validPoints.push({ id: row.id, x, y, dx, dy });
+          }
+        }
+        return { validPoints, invalidCellCount };
+      }
+
+      function computeOLS(points) {
+        if (points.length < 2) return null;
+        const n = points.length;
+        let sx = 0, sy = 0, sxx = 0, sxy = 0;
+        for (const p of points) {
+          sx += p.x; sy += p.y;
+          sxx += p.x * p.x; sxy += p.x * p.y;
+        }
+        const denom = n * sxx - sx * sx;
+        if (Math.abs(denom) < 1e-14) return null;
+        const m = (n * sxy - sx * sy) / denom;
+        const c = (sy - m * sx) / n;
+        const yMean = sy / n;
+        let ssTot = 0, ssRes = 0;
+        for (const p of points) {
+          const pred = m * p.x + c;
+          ssTot += (p.y - yMean) ** 2;
+          ssRes += (p.y - pred) ** 2;
+        }
+        const r2 = ssTot < 1e-14 ? 1 : Math.max(0, 1 - ssRes / ssTot);
+        return { m, c, r2 };
+      }
+
+      function computeLineStats(line) {
+        if (!line || !line.active || !line.p1 || !line.p2) return null;
+        const dx = line.p2.x - line.p1.x;
+        const dy = line.p2.y - line.p1.y;
+        if (Math.abs(dx) < 1e-12) return { m: Infinity, c: NaN, vertical: true };
+        const m = dy / dx;
+        const c = line.p1.y - m * line.p1.x;
+        return { m, c, vertical: false };
+      }
+
+      function lineMissesErrorBox(line, pt) {
+        const stats = computeLineStats(line);
+        if (!stats) return false;
+        const xL = pt.x - pt.dx, xR = pt.x + pt.dx;
+        const yB = pt.y - pt.dy, yT = pt.y + pt.dy;
+        if (stats.vertical) return line.p1.x < xL || line.p1.x > xR;
+
+        const corners = [[xL, yB], [xL, yT], [xR, yB], [xR, yT]];
+        let minVal = Infinity, maxVal = -Infinity;
+        for (const [cx, cy] of corners) {
+          const v = cy - (stats.m * cx + stats.c);
+          if (v < minVal) minVal = v;
+          if (v > maxVal) maxVal = v;
+        }
+        return minVal > 1e-12 || maxVal < -1e-12;
+      }
+
+      function computeBounds(points) {
+        let xMin, xMax, yMin, yMax;
+        if (points.length === 0) {
+          xMin = 0; xMax = 10; yMin = 0; yMax = 10;
+        } else {
+          xMin = Infinity; xMax = -Infinity;
+          yMin = Infinity; yMax = -Infinity;
+          for (const p of points) {
+            xMin = Math.min(xMin, p.x - p.dx);
+            xMax = Math.max(xMax, p.x + p.dx);
+            yMin = Math.min(yMin, p.y - p.dy);
+            yMax = Math.max(yMax, p.y + p.dy);
+          }
+          if (state.axes.includeOrigin) {
+            xMin = Math.min(xMin, 0); xMax = Math.max(xMax, 0);
+            yMin = Math.min(yMin, 0); yMax = Math.max(yMax, 0);
+          }
+          let xSpan = xMax - xMin, ySpan = yMax - yMin;
+          if (xSpan === 0) { xMin -= 1; xMax += 1; xSpan = 2; }
+          if (ySpan === 0) { yMin -= 1; yMax += 1; ySpan = 2; }
+
+          const xPad = xSpan * 0.1, yPad = ySpan * 0.12;
+          xMin = (state.axes.includeOrigin && xMin === 0) ? 0 : xMin - xPad;
+          xMax = (state.axes.includeOrigin && xMax === 0) ? 0 : xMax + xPad;
+          yMin = (state.axes.includeOrigin && yMin === 0) ? 0 : yMin - yPad;
+          yMax = (state.axes.includeOrigin && yMax === 0) ? 0 : yMax + yPad;
+
+          const xStep = niceStep(xMax - xMin, 6);
+          const yStep = niceStep(yMax - yMin, 6);
+          xMin = Math.floor(xMin / xStep) * xStep;
+          xMax = Math.ceil(xMax / xStep) * xStep;
+          yMin = Math.floor(yMin / yStep) * yStep;
+          yMax = Math.ceil(yMax / yStep) * yStep;
+        }
+
+        if (!state.axes.autoScale) {
+          if (isStrictNumeric(String(state.axes.xMin))) xMin = Number(state.axes.xMin);
+          if (isStrictNumeric(String(state.axes.xMax))) xMax = Number(state.axes.xMax);
+          if (isStrictNumeric(String(state.axes.yMin))) yMin = Number(state.axes.yMin);
+          if (isStrictNumeric(String(state.axes.yMax))) yMax = Number(state.axes.yMax);
+          if (xMax <= xMin) xMax = xMin + 1;
+          if (yMax <= yMin) yMax = yMin + 1;
+        }
+        return { xMin, xMax, yMin, yMax };
+      }
+
+      function getDefaultHandles(lineKey, points) {
+        const b = state.currentBounds;
+        let x1, x2, y1, y2;
+        if (points.length >= 2) {
+          const sorted = [...points].sort((a, c) => a.x - c.x);
+          const first = sorted[0], last = sorted[sorted.length - 1];
+          x1 = first.x; x2 = last.x;
+          if (x1 === x2) {
+            x1 = b.xMin + (b.xMax - b.xMin) * 0.15;
+            x2 = b.xMin + (b.xMax - b.xMin) * 0.85;
+          }
+          const ySpan = Math.max(1e-6, b.yMax - b.yMin);
+          if (lineKey === 'best') {
+            y1 = first.y; y2 = last.y;
+          } else if (lineKey === 'max') {
+            y1 = first.y - Math.max(first.dy, ySpan * 0.05);
+            y2 = last.y + Math.max(last.dy, ySpan * 0.05);
+          } else {
+            y1 = first.y + Math.max(first.dy, ySpan * 0.05);
+            y2 = last.y - Math.max(last.dy, ySpan * 0.05);
+          }
+        } else {
+          x1 = b.xMin + (b.xMax - b.xMin) * 0.15;
+          x2 = b.xMin + (b.xMax - b.xMin) * 0.85;
+          y1 = b.yMin + (b.yMax - b.yMin) * 0.25;
+          y2 = b.yMin + (b.yMax - b.yMin) * 0.75;
+        }
+        return { p1: { x: x1, y: y1 }, p2: { x: x2, y: y2 } };
+      }
+
+      // -----------------------------------------------------------------------
+      // SUMMARY LINES HELPER (Used by UI, Copy Results, Export SVG, Export PDF)
+      // -----------------------------------------------------------------------
+      function getSummaryInfo() {
+        const stats = {
+          best: computeLineStats(state.lines.best),
+          max: computeLineStats(state.lines.max),
+          min: computeLineStats(state.lines.min)
+        };
+        const eqLines = [];
+        ['best', 'max', 'min'].forEach(key => {
+          const s = stats[key];
+          if (s && !s.vertical) {
+            const sign = s.c < 0 ? ' − ' : ' + ';
+            eqLines.push(`${LINE_META[key].label}: y = ${formatNum(s.m)}x${sign}${formatNum(Math.abs(s.c))}  (m = ${formatNum(s.m)}, c = ${formatNum(s.c)})`);
+          }
+        });
+
+        let unc = null;
+        if (stats.max && stats.min && !stats.max.vertical && !stats.min.vertical) {
+          const dm = Math.abs(stats.max.m - stats.min.m) / 2;
+          const dc = Math.abs(stats.max.c - stats.min.c) / 2;
+          const useBest = !!(stats.best && !stats.best.vertical);
+          const refM = useBest ? stats.best.m : (stats.max.m + stats.min.m) / 2;
+          const refC = useBest ? stats.best.c : (stats.max.c + stats.min.c) / 2;
+          const pctM = Math.abs(refM) > 1e-12 ? (dm / Math.abs(refM)) * 100 : null;
+          const pctC = Math.abs(refC) > 1e-12 ? (dc / Math.abs(refC)) * 100 : null;
+          unc = { dm, dc, refM, refC, pctM, pctC, refLabel: useBest ? 'Best Fit' : 'Midpoint' };
+        }
+        return { stats, eqLines, unc };
+      }
+
+      // -----------------------------------------------------------------------
+      // LOCALSTORAGE AUTOSAVE & .JSON PROJECT SAVE / OPEN
+      // -----------------------------------------------------------------------
+      function serializeProject() {
+        return {
+          app: 'PIBgrapher',
+          version: 2,
+          savedAt: new Date().toISOString(),
+          data: state.rows.map(r => ({ x: r.x, dx: r.dx, y: r.y, dy: r.dy })),
+          uncertainties: { ...state.unc },
+          axes: { ...state.axes },
+          lines: {
+            best: { active: state.lines.best.active, p1: state.lines.best.p1, p2: state.lines.best.p2 },
+            max:  { active: state.lines.max.active,  p1: state.lines.max.p1,  p2: state.lines.max.p2 },
+            min:  { active: state.lines.min.active,  p1: state.lines.min.p1,  p2: state.lines.min.p2 }
+          },
+          settings: { ...state.settings }
+        };
+      }
+
+      function scheduleAutosave() {
+        els.saveStatusText.textContent = 'Saving...';
+        clearTimeout(autosaveTimer);
+        autosaveTimer = setTimeout(() => {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeProject()));
+            els.saveStatusText.textContent = 'Saved locally';
+          } catch (_) {
+            els.saveStatusText.textContent = 'Local storage off';
+          }
+        }, 250);
+      }
+
+      function restoreProject(obj) {
+        if (!obj || typeof obj !== 'object' || !Array.isArray(obj.data)) {
+          throw new Error('Invalid PIBgrapher project file.');
+        }
+        state.rows = obj.data.map(r => ({
+          id: nextRowId++,
+          x: String(r.x ?? ''),
+          dx: String(r.dx ?? ''),
+          y: String(r.y ?? ''),
+          dy: String(r.dy ?? '')
+        }));
+        if (state.rows.length === 0) addEmptyRow();
+
+        if (obj.uncertainties) {
+          state.unc = {
+            xMode: ['none', 'constant', 'perRow', 'percent'].includes(obj.uncertainties.xMode) ? obj.uncertainties.xMode : 'none',
+            xVal: String(obj.uncertainties.xVal ?? ''),
+            yMode: ['none', 'constant', 'perRow', 'percent'].includes(obj.uncertainties.yMode) ? obj.uncertainties.yMode : 'none',
+            yVal: String(obj.uncertainties.yVal ?? '')
+          };
+        }
+
+        if (obj.axes) {
+          state.axes = {
+            title: String(obj.axes.title ?? ''),
+            xLabel: String(obj.axes.xLabel ?? ''),
+            yLabel: String(obj.axes.yLabel ?? ''),
+            autoScale: obj.axes.autoScale !== false,
+            xMin: obj.axes.xMin ?? '',
+            xMax: obj.axes.xMax ?? '',
+            yMin: obj.axes.yMin ?? '',
+            yMax: obj.axes.yMax ?? '',
+            includeOrigin: obj.axes.includeOrigin !== false
+          };
+        }
+
+        if (obj.lines) {
+          ['best', 'max', 'min'].forEach(k => {
+            const src = obj.lines[k];
+            if (src && typeof src === 'object') {
+              const validP1 = src.p1 && Number.isFinite(src.p1.x) && Number.isFinite(src.p1.y) ? { x: src.p1.x, y: src.p1.y } : null;
+              const validP2 = src.p2 && Number.isFinite(src.p2.x) && Number.isFinite(src.p2.y) ? { x: src.p2.x, y: src.p2.y } : null;
+              state.lines[k] = { active: !!src.active && !!validP1 && !!validP2, p1: validP1, p2: validP2 };
+            }
+          });
+        }
+
+        if (obj.settings) {
+          state.settings = {
+            helpMode: !!obj.settings.helpMode,
+            autoFit: !!obj.settings.autoFit,
+            hitFeedback: obj.settings.hitFeedback !== false,
+            nonLinearTools: obj.settings.nonLinearTools !== false,
+            gridStyle: obj.settings.gridStyle === 'minor' ? 'minor' : 'major',
+            precisionMode: obj.settings.precisionMode === 'dec' ? 'dec' : 'sig',
+            precisionVal: [2, 3, 4, 5].includes(Number(obj.settings.precisionVal)) ? Number(obj.settings.precisionVal) : 3
+          };
+        }
+
+        syncAllInputsFromState();
+        renderTable();
+        updateAll(false);
+      }
+
+      function downloadJsonFile() {
+        const jsonStr = JSON.stringify(serializeProject(), null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = slugifyFilename(state.axes.title) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Saved project file (.json).');
+      }
+
+      // -----------------------------------------------------------------------
+      // URL PRESET PARSING & GENERATION
+      // -----------------------------------------------------------------------
+      function applyUrlPresets() {
+        const params = new URLSearchParams(window.location.search);
+        let applied = false;
+        if (params.has('help')) { state.settings.helpMode = params.get('help') === '1'; applied = true; }
+        if (params.has('autofit')) { state.settings.autoFit = params.get('autofit') === '1'; applied = true; }
+        if (params.has('hitfeedback')) { state.settings.hitFeedback = params.get('hitfeedback') !== '0'; applied = true; }
+        if (params.has('nonlinear')) { state.settings.nonLinearTools = params.get('nonlinear') !== '0'; applied = true; }
+        if (params.has('grid') && (params.get('grid') === 'major' || params.get('grid') === 'minor')) {
+          state.settings.gridStyle = params.get('grid'); applied = true;
+        }
+        if (params.has('precmode') && (params.get('precmode') === 'sig' || params.get('precmode') === 'dec')) {
+          state.settings.precisionMode = params.get('precmode'); applied = true;
+        }
+        if (params.has('prec')) {
+          const pv = Number(params.get('prec'));
+          if ([2, 3, 4, 5].includes(pv)) { state.settings.precisionVal = pv; applied = true; }
+        }
+        return applied;
+      }
+
+      function updatePresetUrlPreview() {
+        const s = state.settings;
+        const params = new URLSearchParams();
+        params.set('help', s.helpMode ? '1' : '0');
+        params.set('autofit', s.autoFit ? '1' : '0');
+        params.set('hitfeedback', s.hitFeedback ? '1' : '0');
+        params.set('nonlinear', s.nonLinearTools ? '1' : '0');
+        params.set('grid', s.gridStyle);
+        params.set('precmode', s.precisionMode);
+        params.set('prec', String(s.precisionVal));
+
+        const base = window.location.origin && window.location.origin !== 'null'
+          ? window.location.origin + window.location.pathname
+          : 'https://username.github.io/pibgrapher/';
+        els.presetUrlInput.value = `${base}?${params.toString()}`;
+      }
+
+      // -----------------------------------------------------------------------
+      // HELP MODE LIVE IB COACHING
+      // -----------------------------------------------------------------------
+      function renderHelpBar(validPoints) {
+        if (!state.settings.helpMode) {
+          els.helpBar.className = 'help-bar';
+          els.helpBar.innerHTML = '';
+          return;
+        }
+
+        const nudges = [];
+        if (!state.axes.title.trim()) {
+          nudges.push('Add a descriptive graph title.');
+        }
+        const hasUnit = (str) => /[\/\(\[]/.test(str);
+        if (!state.axes.xLabel.trim() || !hasUnit(state.axes.xLabel)) {
+          nudges.push('Include units on the X-axis label (e.g. Length, L / m).');
+        }
+        if (!state.axes.yLabel.trim() || !hasUnit(state.axes.yLabel)) {
+          nudges.push('Include units on the Y-axis label (e.g. Period squared, T² / s²).');
+        }
+
+        if (validPoints.length >= 2) {
+          const hasBars = validPoints.some(p => p.dx > 0 || p.dy > 0);
+          if (state.lines.best.active && hasBars) {
+            const misses = validPoints.filter(p => lineMissesErrorBox(state.lines.best, p)).length;
+            if (misses > 0) nudges.push(`Best Fit line misses ${misses} error-bar box${misses > 1 ? 'es' : ''}.`);
+          }
+          if (state.lines.max.active && hasBars) {
+            const misses = validPoints.filter(p => lineMissesErrorBox(state.lines.max, p)).length;
+            if (misses > 0) nudges.push(`Max line misses ${misses} error-bar box${misses > 1 ? 'es' : ''}.`);
+          }
+          if (state.lines.min.active && hasBars) {
+            const misses = validPoints.filter(p => lineMissesErrorBox(state.lines.min, p)).length;
+            if (misses > 0) nudges.push(`Min line misses ${misses} error-bar box${misses > 1 ? 'es' : ''}.`);
+          }
+
+          const sMax = computeLineStats(state.lines.max);
+          const sMin = computeLineStats(state.lines.min);
+          if (sMax && sMin && !sMax.vertical && !sMin.vertical && sMax.m <= sMin.m) {
+            nudges.push('Max line gradient should be steeper than Min line gradient (m_max > m_min).');
+          }
+          if (!state.lines.max.active || !state.lines.min.active) {
+            nudges.push('Add both Max and Min lines to find gradient uncertainty Δm.');
+          }
+        }
+
+        if (nudges.length === 0) {
+          els.helpBar.className = 'help-bar visible all-good';
+          els.helpBar.innerHTML = `<span class="help-bar-title">✓ Help Mode:</span> <span>All IB linear checks look good!</span>`;
+        } else {
+          els.helpBar.className = 'help-bar visible';
+          els.helpBar.innerHTML = `<span class="help-bar-title">IB Coaching:</span><ul class="help-list">${nudges.map(n => `<li>${n}</li>`).join('')}</ul>`;
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // RENDER: DATA TABLE
+      // -----------------------------------------------------------------------
+      function addEmptyRow() {
+        state.rows.push({ id: nextRowId++, x: '', dx: '', y: '', dy: '' });
+      }
+
+      function renderTable() {
+        const showDx = state.unc.xMode === 'perRow';
+        const showDy = state.unc.yMode === 'perRow';
+
+        els.uncXVal.style.display = (state.unc.xMode === 'constant' || state.unc.xMode === 'percent') ? 'block' : 'none';
+        els.uncXVal.placeholder = state.unc.xMode === 'percent' ? 'e.g. 2 (%)' : 'e.g. 0.01';
+        els.uncYVal.style.display = (state.unc.yMode === 'constant' || state.unc.yMode === 'percent') ? 'block' : 'none';
+        els.uncYVal.placeholder = state.unc.yMode === 'percent' ? 'e.g. 5 (%)' : 'e.g. 0.12';
+
+        let headHtml = '<tr><th class="row-num">#</th><th>x</th>';
+        if (showDx) headHtml += '<th>± Δx</th>';
+        headHtml += '<th>y</th>';
+        if (showDy) headHtml += '<th>± Δy</th>';
+        headHtml += '<th style="width:28px;"></th></tr>';
+        els.dataThead.innerHTML = headHtml;
+
+        const frag = document.createDocumentFragment();
+        state.rows.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+          const tdNum = document.createElement('td');
+          tdNum.className = 'row-num';
+          tdNum.textContent = idx + 1;
+          tr.appendChild(tdNum);
+
+          const cols = ['x'];
+          if (showDx) cols.push('dx');
+          cols.push('y');
+          if (showDy) cols.push('dy');
+
+          cols.forEach((colKey) => {
+            const td = document.createElement('td');
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.className = 'cell-input';
+            inp.value = row[colKey] || '';
+            inp.dataset.rowIdx = idx;
+            inp.dataset.colKey = colKey;
+            inp.setAttribute('aria-label', `Row ${idx + 1} ${colKey}`);
+
+            const trimmed = inp.value.trim();
+            const isUncCol = colKey === 'dx' || colKey === 'dy';
+            if (trimmed !== '' && (!isStrictNumeric(trimmed) || (isUncCol && Number(trimmed) < 0))) {
+              inp.classList.add('invalid');
+            }
+
+            inp.addEventListener('input', onCellInput);
+            inp.addEventListener('keydown', onCellKeyDown);
+            inp.addEventListener('paste', onCellPaste);
+
+            td.appendChild(inp);
+            tr.appendChild(td);
+          });
+
+          const tdDel = document.createElement('td');
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'del-row-btn';
+          btnDel.innerHTML = '&times;';
+          btnDel.title = 'Delete row';
+          btnDel.addEventListener('click', () => {
+            state.rows.splice(idx, 1);
+            if (state.rows.length === 0) addEmptyRow();
+            renderTable();
+            updateAll();
+          });
+          tdDel.appendChild(btnDel);
+          tr.appendChild(tdDel);
+          frag.appendChild(tr);
+        });
+
+        els.dataTbody.innerHTML = '';
+        els.dataTbody.appendChild(frag);
+      }
+
+      function onCellInput(e) {
+        const inp = e.target;
+        const idx = Number(inp.dataset.rowIdx);
+        const colKey = inp.dataset.colKey;
+        state.rows[idx][colKey] = inp.value;
+
+        const trimmed = inp.value.trim();
+        const isUncCol = colKey === 'dx' || colKey === 'dy';
+        const bad = trimmed !== '' && (!isStrictNumeric(trimmed) || (isUncCol && Number(trimmed) < 0));
+        inp.classList.toggle('invalid', bad);
+        updateAll();
+      }
+
+      function onCellKeyDown(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const idx = Number(e.target.dataset.rowIdx);
+          const colKey = e.target.dataset.colKey;
+          if (idx === state.rows.length - 1) {
+            addEmptyRow();
+            renderTable();
+          }
+          const nextInp = els.dataTbody.querySelector(`input[data-row-idx="${idx + 1}"][data-col-key="${colKey}"]`);
+          if (nextInp) nextInp.focus();
+        }
+      }
+
+      function onCellPaste(e) {
+        const text = (e.clipboardData || window.clipboardData).getData('text');
+        if (!text || (!text.includes('\t') && !text.includes('\n') && !text.includes(','))) return;
+        e.preventDefault();
+
+        const rawLines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
+        if (rawLines.length === 0) return;
+
+        const delimiter = rawLines[0].includes('\t') ? '\t' : ',';
+        let matrix = rawLines.map(line => line.split(delimiter).map(cell => cell.trim()));
+
+        if (state.pullHeaderOnPaste && matrix.length >= 2) {
+          const firstRow = matrix[0];
+          const hasNonNumeric = firstRow.some(c => c !== '' && !isStrictNumeric(c));
+          if (hasNonNumeric) {
+            if (firstRow.length <= 3) {
+              state.axes.xLabel = firstRow[0];
+              state.axes.yLabel = firstRow[1] || state.axes.yLabel;
+            } else {
+              state.axes.xLabel = firstRow[0];
+              state.axes.yLabel = firstRow[2] || state.axes.yLabel;
+            }
+            syncAllInputsFromState();
+            matrix = matrix.slice(1);
+          }
+        }
+
+        const startIdx = Number(e.target.dataset.rowIdx);
+        const maxCols = Math.max(...matrix.map(r => r.length));
+
+        if (maxCols === 3 && state.unc.yMode !== 'perRow') {
+          state.unc.yMode = 'perRow';
+          els.uncYMode.value = 'perRow';
+        } else if (maxCols >= 4) {
+          state.unc.xMode = 'perRow';
+          state.unc.yMode = 'perRow';
+          els.uncXMode.value = 'perRow';
+          els.uncYMode.value = 'perRow';
+        }
+
+        matrix.forEach((cols, rOffset) => {
+          const targetIdx = startIdx + rOffset;
+          while (state.rows.length <= targetIdx) addEmptyRow();
+          const row = state.rows[targetIdx];
+          if (cols.length === 2) {
+            row.x = cols[0]; row.y = cols[1];
+          } else if (cols.length === 3) {
+            row.x = cols[0]; row.y = cols[1]; row.dy = cols[2];
+          } else if (cols.length >= 4) {
+            row.x = cols[0]; row.dx = cols[1]; row.y = cols[2]; row.dy = cols[3];
+          }
+        });
+
+        renderTable();
+        updateAll();
+        showToast(`Pasted ${matrix.length} rows of data.`);
+      }
+
+      // -----------------------------------------------------------------------
+      // RENDER: RESULTS & AUTO-FIT READOUTS
+      // -----------------------------------------------------------------------
+      function renderResults(validPoints) {
+        const { stats, unc } = getSummaryInfo();
+
+        ['best', 'max', 'min'].forEach((key) => {
+          const active = state.lines[key].active;
+          const cap = key.charAt(0).toUpperCase() + key.slice(1);
+          els['chkLine' + cap].checked = active;
+          els['btnReset' + cap].style.display = active ? 'inline-flex' : 'none';
+          els['readout' + cap].style.display = active ? 'flex' : 'none';
+          els['card' + cap].classList.toggle('active-' + key, active);
+
+          if (active && stats[key]) {
+            const s = stats[key];
+            if (s.vertical) {
+              els['readout' + cap].innerHTML = `<div class="line-readout-eq">x = ${formatNum(state.lines[key].p1.x)} (vertical)</div>`;
+            } else {
+              const mStr = formatNum(s.m);
+              const cAbsStr = formatNum(Math.abs(s.c));
+              const sign = s.c < 0 ? ' − ' : ' + ';
+              els['readout' + cap].innerHTML = `
+                <div class="line-readout-eq">y = ${mStr}x${sign}${cAbsStr}</div>
+                <div class="line-readout-vals">
+                  <span>m = ${mStr}</span>
+                  <span>c = ${formatNum(s.c)}</span>
+                </div>
+              `;
+            }
+          }
+        });
+
+        if (unc) {
+          const pctMStr = unc.pctM !== null ? `${formatNum(unc.pctM)}%` : 'n/a';
+          const pctCStr = unc.pctC !== null ? `${formatNum(unc.pctC)}%` : 'n/a (intercept ≈ 0)';
+          els.summaryBody.innerHTML = `
+            <div class="summary-row">
+              <span>Gradient (m ± Δm)</span>
+              <span class="summary-val">${formatNum(unc.refM)} ± ${formatNum(unc.dm)}</span>
+            </div>
+            <div class="summary-row">
+              <span>% Unc. in m (vs ${unc.refLabel})</span>
+              <span class="summary-val">${pctMStr}</span>
+            </div>
+            <div class="summary-row">
+              <span>Y-Intercept (c ± Δc)</span>
+              <span class="summary-val">${formatNum(unc.refC)} ± ${formatNum(unc.dc)}</span>
+            </div>
+            <div class="summary-row">
+              <span>% Unc. in c</span>
+              <span class="summary-val">${pctCStr}</span>
+            </div>
+          `;
+        } else {
+          els.summaryBody.innerHTML = `Enable both <strong>Max</strong> and <strong>Min</strong> lines to calculate half-range uncertainties (Δm, Δc).`;
+        }
+
+        // Reference Auto-Fit (OLS)
+        const ols = state.settings.autoFit ? computeOLS(validPoints) : null;
+        els.autofitBox.classList.toggle('visible', state.settings.autoFit);
+        if (state.settings.autoFit) {
+          if (ols) {
+            const sign = ols.c < 0 ? ' − ' : ' + ';
+            els.autofitBody.innerHTML = `
+              <div><strong>y = ${formatNum(ols.m)}x${sign}${formatNum(Math.abs(ols.c))}</strong></div>
+              <div style="color:var(--text-muted); margin-top:3px;">m = ${formatNum(ols.m)} &nbsp;|&nbsp; c = ${formatNum(ols.c)} &nbsp;|&nbsp; R² = ${ols.r2.toFixed(4)}</div>
+            `;
+          } else {
+            els.autofitBody.textContent = 'Need at least 2 valid points with distinct x-values.';
+          }
+        }
+      }
+
+      function buildPlainTextResults() {
+        const { eqLines, unc } = getSummaryInfo();
+        const out = [];
+        if (state.axes.title.trim()) out.push(`Graph: ${state.axes.title.trim()}`);
+        if (state.axes.xLabel.trim() || state.axes.yLabel.trim()) {
+          out.push(`Axes: ${state.axes.yLabel.trim() || 'y'} vs ${state.axes.xLabel.trim() || 'x'}`);
+        }
+        if (out.length) out.push('');
+        eqLines.forEach(l => out.push(l));
+
+        if (unc) {
+          const pctM = unc.pctM !== null ? ` (${formatNum(unc.pctM)}%)` : '';
+          const pctC = unc.pctC !== null ? ` (${formatNum(unc.pctC)}%)` : ' (n/a, intercept ≈ 0)';
+          out.push('');
+          out.push(`Gradient: m = ${formatNum(unc.refM)} ± ${formatNum(unc.dm)}${pctM}`);
+          out.push(`Y-Intercept: c = ${formatNum(unc.refC)} ± ${formatNum(unc.dc)}${pctC}`);
+        }
+        return out.join('\n').trim() || 'No active lines to copy.';
+      }
+
+      // -----------------------------------------------------------------------
+      // SVG BUILDER (Shared for Live Interactive Canvas AND Clean Exports)
+      // -----------------------------------------------------------------------
+      function svgEl(tag, attrs = {}, textContent = null) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        if (textContent !== null) el.textContent = textContent;
+        return el;
+      }
+
+      function buildGraphSvg(targetSvg, opts) {
+        const {
+          width: W,
+          height: H,
+          interactive,
+          includeLegend,
+          includeSummary,
+          transparentBg,
+          validPoints,
+          bounds
+        } = opts;
+
+        const fontFamily = 'Helvetica, Arial, sans-serif';
+        const activeLineKeys = ['best', 'max', 'min'].filter(k => state.lines[k].active);
+        const hasTitle = state.axes.title.trim().length > 0;
+        const showLegend = includeLegend && activeLineKeys.length > 0;
+
+        // Calculate summary box height if included in export
+        const summaryInfo = includeSummary ? getSummaryInfo() : null;
+        const summaryLines = [];
+        if (includeSummary && summaryInfo) {
+          summaryInfo.eqLines.forEach(l => summaryLines.push(l));
+          if (summaryInfo.unc) {
+            const u = summaryInfo.unc;
+            const pm = u.pctM !== null ? ` (${formatNum(u.pctM)}%)` : '';
+            const pc = u.pctC !== null ? ` (${formatNum(u.pctC)}%)` : '';
+            summaryLines.push(`Gradient: m = ${formatNum(u.refM)} ± ${formatNum(u.dm)}${pm}   |   Y-Intercept: c = ${formatNum(u.refC)} ± ${formatNum(u.dc)}${pc}`);
+          }
+        }
+        const summaryBoxH = (includeSummary && summaryLines.length > 0) ? (summaryLines.length * 17 + 20) : 0;
+
+        const topMargin = (hasTitle ? 40 : 18) + (showLegend ? 24 : 8);
+        const bottomMargin = 56 + (summaryBoxH > 0 ? summaryBoxH + 16 : 0);
+        const pr = {
+          left: 76,
+          right: 28,
+          top: topMargin,
+          bottom: bottomMargin,
+          width: Math.max(120, W - 76 - 28),
+          height: Math.max(120, H - topMargin - bottomMargin)
+        };
+
+        if (interactive) state.plotRect = pr;
+
+        const d2x = (x) => pr.left + ((x - bounds.xMin) / (bounds.xMax - bounds.xMin)) * pr.width;
+        const d2y = (y) => pr.top + pr.height - ((y - bounds.yMin) / (bounds.yMax - bounds.yMin)) * pr.height;
+
+        targetSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        targetSvg.setAttribute('width', W);
+        targetSvg.setAttribute('height', H);
+        targetSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        targetSvg.innerHTML = '';
+
+        const clipId = interactive ? 'plot-clip-live' : 'plot-clip-exp';
+        const defs = svgEl('defs');
+        const clip = svgEl('clipPath', { id: clipId });
+        clip.appendChild(svgEl('rect', { x: pr.left, y: pr.top, width: pr.width, height: pr.height }));
+        defs.appendChild(clip);
+        targetSvg.appendChild(defs);
+
+        // Background
+        if (!transparentBg) {
+          targetSvg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
+        }
+
+        // Title
+        if (hasTitle) {
+          targetSvg.appendChild(svgEl('text', {
+            x: pr.left + pr.width / 2,
+            y: 25,
+            'text-anchor': 'middle',
+            'font-family': fontFamily,
+            'font-size': '15.5',
+            'font-weight': '700',
+            fill: '#0f172a'
+          }, state.axes.title.trim()));
+        }
+
+        // Legend OUTSIDE plot area (top-right above plot box)
+        if (showLegend) {
+          const legendY = pr.top - 11;
+          let cursorX = pr.left + pr.width;
+          for (let i = activeLineKeys.length - 1; i >= 0; i--) {
+            const key = activeLineKeys[i];
+            const meta = LINE_META[key];
+            const labelW = meta.label.length * 6.8 + 34;
+            cursorX -= labelW;
+            targetSvg.appendChild(svgEl('line', {
+              x1: cursorX, y1: legendY - 4, x2: cursorX + 20, y2: legendY - 4,
+              stroke: meta.color, 'stroke-width': meta.width, 'stroke-dasharray': meta.dash || 'none'
+            }));
+            targetSvg.appendChild(svgEl('text', {
+              x: cursorX + 25, y: legendY,
+              'font-family': fontFamily, 'font-size': '12', 'font-weight': '600', fill: '#334155'
+            }, meta.label));
+            cursorX -= 10;
+          }
+        }
+
+        // Ticks & Gridlines
+        const xTickData = generateTicks(bounds.xMin, bounds.xMax, Math.min(8, Math.floor(pr.width / 75)));
+        const yTickData = generateTicks(bounds.yMin, bounds.yMax, Math.min(8, Math.floor(pr.height / 55)));
+
+        const gridGroup = svgEl('g', { 'clip-path': `url(#${clipId})` });
+
+        if (state.settings.gridStyle === 'minor') {
+          const xMinor = xTickData.step / 5;
+          const yMinor = yTickData.step / 5;
+          const xStart = Math.floor(bounds.xMin / xMinor) * xMinor;
+          for (let v = xStart, g = 0; v <= bounds.xMax + xMinor * 0.1 && g < 350; v += xMinor, g++) {
+            const sx = d2x(v);
+            gridGroup.appendChild(svgEl('line', { x1: sx, y1: pr.top, x2: sx, y2: pr.top + pr.height, stroke: '#f1f5f9', 'stroke-width': 1 }));
+          }
+          const yStart = Math.floor(bounds.yMin / yMinor) * yMinor;
+          for (let v = yStart, g = 0; v <= bounds.yMax + yMinor * 0.1 && g < 350; v += yMinor, g++) {
+            const sy = d2y(v);
+            gridGroup.appendChild(svgEl('line', { x1: pr.left, y1: sy, x2: pr.left + pr.width, y2: sy, stroke: '#f1f5f9', 'stroke-width': 1 }));
+          }
+        }
+
+        for (const tx of xTickData.ticks) {
+          const sx = d2x(tx);
+          gridGroup.appendChild(svgEl('line', { x1: sx, y1: pr.top, x2: sx, y2: pr.top + pr.height, stroke: '#e2e8f0', 'stroke-width': 1 }));
+        }
+        for (const ty of yTickData.ticks) {
+          const sy = d2y(ty);
+          gridGroup.appendChild(svgEl('line', { x1: pr.left, y1: sy, x2: pr.left + pr.width, y2: sy, stroke: '#e2e8f0', 'stroke-width': 1 }));
+        }
+
+        // Zero guide lines
+        if (bounds.xMin <= 0 && bounds.xMax >= 0) {
+          const zx = d2x(0);
+          gridGroup.appendChild(svgEl('line', { x1: zx, y1: pr.top, x2: zx, y2: pr.top + pr.height, stroke: '#94a3b8', 'stroke-width': 1.25 }));
+        }
+        if (bounds.yMin <= 0 && bounds.yMax >= 0) {
+          const zy = d2y(0);
+          gridGroup.appendChild(svgEl('line', { x1: pr.left, y1: zy, x2: pr.left + pr.width, y2: zy, stroke: '#94a3b8', 'stroke-width': 1.25 }));
+        }
+        targetSvg.appendChild(gridGroup);
+
+        // Plot Frame
+        targetSvg.appendChild(svgEl('rect', {
+          x: pr.left, y: pr.top, width: pr.width, height: pr.height,
+          fill: 'none', stroke: '#334155', 'stroke-width': 1.4
+        }));
+
+        // Axis Ticks & Numbers
+        for (const tx of xTickData.ticks) {
+          const sx = d2x(tx);
+          targetSvg.appendChild(svgEl('line', { x1: sx, y1: pr.top + pr.height, x2: sx, y2: pr.top + pr.height + 5, stroke: '#334155', 'stroke-width': 1.2 }));
+          targetSvg.appendChild(svgEl('text', {
+            x: sx, y: pr.top + pr.height + 19,
+            'text-anchor': 'middle', 'font-family': fontFamily, 'font-size': '11.5', fill: '#334155'
+          }, formatTick(tx)));
+        }
+        for (const ty of yTickData.ticks) {
+          const sy = d2y(ty);
+          targetSvg.appendChild(svgEl('line', { x1: pr.left - 5, y1: sy, x2: pr.left, y2: sy, stroke: '#334155', 'stroke-width': 1.2 }));
+          targetSvg.appendChild(svgEl('text', {
+            x: pr.left - 9, y: sy + 4,
+            'text-anchor': 'end', 'font-family': fontFamily, 'font-size': '11.5', fill: '#334155'
+          }, formatTick(ty)));
+        }
+
+        // X & Y Axis Labels
+        targetSvg.appendChild(svgEl('text', {
+          x: pr.left + pr.width / 2,
+          y: pr.top + pr.height + 42,
+          'text-anchor': 'middle', 'font-family': fontFamily, 'font-size': '13', 'font-weight': '600', fill: '#0f172a'
+        }, state.axes.xLabel.trim() || 'x'));
+
+        const yLabelX = 20;
+        const yLabelY = pr.top + pr.height / 2;
+        targetSvg.appendChild(svgEl('text', {
+          x: yLabelX, y: yLabelY,
+          transform: `rotate(-90 ${yLabelX} ${yLabelY})`,
+          'text-anchor': 'middle', 'font-family': fontFamily, 'font-size': '13', 'font-weight': '600', fill: '#0f172a'
+        }, state.axes.yLabel.trim() || 'y'));
+
+        // Clipped Plot Content
+        const plotContent = svgEl('g', { 'clip-path': `url(#${clipId})` });
+
+        if (validPoints.length < 2) {
+          if (interactive) {
+            plotContent.appendChild(svgEl('text', {
+              x: pr.left + pr.width / 2, y: pr.top + pr.height / 2,
+              'text-anchor': 'middle', 'font-family': fontFamily, 'font-size': '14', fill: '#64748b'
+            }, 'Add at least 2 valid data points (or click "Try Example Data")'));
+          }
+          targetSvg.appendChild(plotContent);
+          return;
+        }
+
+        // Faint OLS Reference Line (Live canvas ONLY, never exported)
+        if (interactive && state.settings.autoFit) {
+          const ols = computeOLS(validPoints);
+          if (ols) {
+            const xA = bounds.xMin, xB = bounds.xMax;
+            plotContent.appendChild(svgEl('line', {
+              x1: d2x(xA), y1: d2y(ols.m * xA + ols.c),
+              x2: d2x(xB), y2: d2y(ols.m * xB + ols.c),
+              stroke: '#6366f1', 'stroke-width': 1.8, 'stroke-opacity': '0.45', 'stroke-dasharray': '5 5'
+            }));
+          }
+        }
+
+        // Error-Bar Hit Feedback (Live canvas ONLY, while dragging, if enabled)
+        if (interactive && state.drag && state.settings.hitFeedback) {
+          const draggedLine = state.lines[state.drag.lineKey];
+          for (const pt of validPoints) {
+            if ((pt.dx > 0 || pt.dy > 0) && lineMissesErrorBox(draggedLine, pt)) {
+              const bx1 = d2x(pt.x - pt.dx), bx2 = d2x(pt.x + pt.dx);
+              const by1 = d2y(pt.y + pt.dy), by2 = d2y(pt.y - pt.dy);
+              plotContent.appendChild(svgEl('rect', {
+                x: Math.min(bx1, bx2) - 3, y: Math.min(by1, by2) - 3,
+                width: Math.max(10, Math.abs(bx2 - bx1) + 6),
+                height: Math.max(10, Math.abs(by2 - by1) + 6),
+                rx: 3, fill: 'rgba(217, 119, 6, 0.09)', stroke: '#d97706', 'stroke-width': 1.5, 'stroke-dasharray': '4 3'
+              }));
+            }
+          }
+        }
+
+        // Error Bars & Points
+        const cap = 4;
+        for (const pt of validPoints) {
+          const cx = d2x(pt.x), cy = d2y(pt.y);
+          if (pt.dx > 0) {
+            const xL = d2x(pt.x - pt.dx), xR = d2x(pt.x + pt.dx);
+            plotContent.appendChild(svgEl('line', { x1: xL, y1: cy, x2: xR, y2: cy, stroke: '#334155', 'stroke-width': 1.25 }));
+            plotContent.appendChild(svgEl('line', { x1: xL, y1: cy - cap, x2: xL, y2: cy + cap, stroke: '#334155', 'stroke-width': 1.25 }));
+            plotContent.appendChild(svgEl('line', { x1: xR, y1: cy - cap, x2: xR, y2: cy + cap, stroke: '#334155', 'stroke-width': 1.25 }));
+          }
+          if (pt.dy > 0) {
+            const yT = d2y(pt.y + pt.dy), yB = d2y(pt.y - pt.dy);
+            plotContent.appendChild(svgEl('line', { x1: cx, y1: yT, x2: cx, y2: yB, stroke: '#334155', 'stroke-width': 1.25 }));
+            plotContent.appendChild(svgEl('line', { x1: cx - cap, y1: yT, x2: cx + cap, y2: yT, stroke: '#334155', 'stroke-width': 1.25 }));
+            plotContent.appendChild(svgEl('line', { x1: cx - cap, y1: yB, x2: cx + cap, y2: yB, stroke: '#334155', 'stroke-width': 1.25 }));
+          }
+          plotContent.appendChild(svgEl('circle', {
+            cx, cy, r: 3.8, fill: '#0f172a', stroke: '#ffffff', 'stroke-width': 1
+          }));
+        }
+
+        // Active Manual Lines + Light Extension to x = 0
+        const originXVisible = bounds.xMin <= 0 && bounds.xMax >= 0;
+        for (const key of activeLineKeys) {
+          const line = state.lines[key];
+          const meta = LINE_META[key];
+          const stats = computeLineStats(line);
+          if (!stats) continue;
+
+          if (originXVisible && !stats.vertical) {
+            const minHX = Math.min(line.p1.x, line.p2.x);
+            const maxHX = Math.max(line.p1.x, line.p2.x);
+            const sx0 = d2x(0), sy0 = d2y(stats.c);
+            if (0 < minHX) {
+              const near = line.p1.x <= line.p2.x ? line.p1 : line.p2;
+              plotContent.appendChild(svgEl('line', {
+                x1: sx0, y1: sy0, x2: d2x(near.x), y2: d2y(near.y),
+                stroke: meta.color, 'stroke-width': 1.4, 'stroke-opacity': '0.38', 'stroke-dasharray': '4 4'
+              }));
+            } else if (0 > maxHX) {
+              const near = line.p1.x >= line.p2.x ? line.p1 : line.p2;
+              plotContent.appendChild(svgEl('line', {
+                x1: sx0, y1: sy0, x2: d2x(near.x), y2: d2y(near.y),
+                stroke: meta.color, 'stroke-width': 1.4, 'stroke-opacity': '0.38', 'stroke-dasharray': '4 4'
+              }));
+            }
+            if (stats.c >= bounds.yMin && stats.c <= bounds.yMax) {
+              plotContent.appendChild(svgEl('circle', {
+                cx: sx0, cy: sy0, r: 3.3, fill: '#ffffff', stroke: meta.color, 'stroke-width': 1.7
+              }));
+            }
+          }
+
+          plotContent.appendChild(svgEl('line', {
+            x1: d2x(line.p1.x), y1: d2y(line.p1.y),
+            x2: d2x(line.p2.x), y2: d2y(line.p2.y),
+            stroke: meta.color, 'stroke-width': meta.width,
+            'stroke-dasharray': meta.dash || 'none', 'stroke-linecap': 'round'
+          }));
+        }
+        targetSvg.appendChild(plotContent);
+
+        // Export-only Equation & Gradient Summary Box BELOW plot area
+        if (!interactive && summaryBoxH > 0) {
+          const boxY = pr.top + pr.height + 54;
+          targetSvg.appendChild(svgEl('rect', {
+            x: pr.left, y: boxY, width: pr.width, height: summaryBoxH, rx: 6,
+            fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': 1
+          }));
+          summaryLines.forEach((lineTxt, i) => {
+            targetSvg.appendChild(svgEl('text', {
+              x: pr.left + 12,
+              y: boxY + 19 + i * 17,
+              'font-family': fontFamily,
+              'font-size': '11.5',
+              'font-weight': i === summaryLines.length - 1 && summaryInfo.unc ? '700' : '400',
+              fill: '#0f172a'
+            }, lineTxt));
+          });
+        }
+
+        // Draggable Handles (Live canvas ONLY)
+        if (interactive) {
+          const handlesGroup = svgEl('g');
+          for (const key of activeLineKeys) {
+            const line = state.lines[key];
+            const meta = LINE_META[key];
+            [line.p1, line.p2].forEach((pt, idx) => {
+              const cx = d2x(pt.x), cy = d2y(pt.y);
+              const isDragging = state.drag && state.drag.lineKey === key && state.drag.handleIdx === idx;
+
+              const hitCircle = svgEl('circle', {
+                cx, cy, r: 16, fill: 'transparent', class: 'drag-handle' + (isDragging ? ' dragging' : '')
+              });
+              hitCircle.dataset.lineKey = key;
+              hitCircle.dataset.handleIdx = idx;
+
+              const visCircle = svgEl('circle', {
+                cx, cy, r: isDragging ? 8.5 : 7,
+                fill: '#ffffff', stroke: meta.color, 'stroke-width': 3, style: 'pointer-events:none;'
+              });
+              handlesGroup.appendChild(visCircle);
+              handlesGroup.appendChild(hitCircle);
+
+              if (isDragging) {
+                const label = `(${formatNum(pt.x)}, ${formatNum(pt.y)})`;
+                const pillW = Math.max(82, label.length * 6.8 + 14);
+                const pillH = 22;
+                let px = cx - pillW / 2, py = cy - 32;
+                if (py < 6) py = cy + 16;
+                if (px < 6) px = 6;
+                if (px + pillW > W - 6) px = W - pillW - 6;
+
+                handlesGroup.appendChild(svgEl('rect', {
+                  x: px, y: py, width: pillW, height: pillH, rx: 6,
+                  fill: '#0f172a', opacity: '0.92', style: 'pointer-events:none;'
+                }));
+                handlesGroup.appendChild(svgEl('text', {
+                  x: px + pillW / 2, y: py + 14.5,
+                  'text-anchor': 'middle', 'font-size': '11', 'font-family': 'monospace',
+                  fill: '#ffffff', style: 'pointer-events:none;'
+                }, label));
+              }
+            });
+          }
+          targetSvg.appendChild(handlesGroup);
+        }
+      }
+
+      function renderGraph() {
+        const { validPoints, invalidCellCount } = getParsedData();
+        if (invalidCellCount > 0) {
+          els.dataStatus.className = 'status-banner error';
+          els.dataStatus.textContent = `${invalidCellCount} invalid cell(s) highlighted in red (must be numeric; uncertainties ≥ 0).`;
+        } else if (validPoints.length < 2) {
+          els.dataStatus.className = 'status-banner info';
+          els.dataStatus.textContent = `Enter at least 2 valid (x, y) data points to plot the graph.`;
+        } else {
+          els.dataStatus.className = 'status-banner';
+          els.dataStatus.textContent = '';
+        }
+
+        const bounds = computeBounds(validPoints);
+        state.currentBounds = bounds;
+
+        buildGraphSvg(els.graphSvg, {
+          width: Math.max(320, state.svgSize.width),
+          height: Math.max(300, state.svgSize.height),
+          interactive: true,
+          includeLegend: true,
+          includeSummary: false,
+          transparentBg: false,
+          validPoints,
+          bounds
+        });
+
+        renderHelpBar(validPoints);
+        return validPoints;
+      }
+
+      function updateAll(triggerSave = true) {
+        const validPoints = renderGraph();
+        renderResults(validPoints);
+        if (triggerSave) scheduleAutosave();
+      }
+
+      // -----------------------------------------------------------------------
+      // EXPORT: HIGH-RES PNG / JPG / COPY IMAGE
+      // -----------------------------------------------------------------------
+      function renderExportCanvas(transparentBg) {
+        return new Promise((resolve, reject) => {
+          const { validPoints } = getParsedData();
+          const bounds = computeBounds(validPoints);
+          const baseW = 800;
+          const summaryInfo = state.exportOpts.includeSummary ? getSummaryInfo() : null;
+          const extraH = (state.exportOpts.includeSummary && summaryInfo && (summaryInfo.eqLines.length > 0 || summaryInfo.unc))
+            ? (summaryInfo.eqLines.length + (summaryInfo.unc ? 1 : 0)) * 17 + 38
+            : 0;
+          const baseH = 520 + extraH;
+          const scale = 3; // 2400px wide (~300 DPI)
+
+          const tempSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          buildGraphSvg(tempSvg, {
+            width: baseW,
+            height: baseH,
+            interactive: false,
+            includeLegend: state.exportOpts.includeLegend,
+            includeSummary: state.exportOpts.includeSummary,
+            transparentBg,
+            validPoints,
+            bounds
+          });
+
+          const svgData = new XMLSerializer().serializeToString(tempSvg);
+          const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(svgBlob);
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = baseW * scale;
+            canvas.height = baseH * scale;
+            const ctx = canvas.getContext('2d');
+            if (!transparentBg) {
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            ctx.scale(scale, scale);
+            ctx.drawImage(img, 0, 0, baseW, baseH);
+            URL.revokeObjectURL(url);
+            resolve(canvas);
+          };
+          img.onerror = (err) => {
+            URL.revokeObjectURL(url);
+            reject(err);
+          };
+          img.src = url;
+        });
+      }
+
+      async function downloadRaster(format) {
+        try {
+          const transparent = format === 'png' && state.exportOpts.pngBg === 'transparent';
+          const canvas = await renderExportCanvas(transparent);
+          const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
+          const dataUrl = format === 'jpg' ? canvas.toDataURL(mime, 0.96) : canvas.toDataURL(mime);
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = (els.expFilename.value.trim() || slugifyFilename(state.axes.title)) + '.' + format;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast(`Downloaded high-res ${format.toUpperCase()}.`);
+        } catch (_) {
+          showToast(`Could not export ${format.toUpperCase()}.`);
+        }
+      }
+
+      async function copyImageToClipboard() {
+        try {
+          const transparent = state.exportOpts.pngBg === 'transparent';
+          const canvas = await renderExportCanvas(transparent);
+          const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            showToast('Graph image copied to clipboard!');
+          } else {
+            showToast('Clipboard image copy is blocked in this browser/frame. Use Download PNG instead.');
+          }
+        } catch (_) {
+          showToast('Clipboard image copy was blocked by browser permissions. Use Download PNG instead.');
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // EXPORT: ZERO-DEPENDENCY PURE-JS VECTOR PDF 1.4 GENERATOR
+      // Standard 14 Fonts: /F1 Helvetica, /F2 Helvetica-Bold, /F3 Symbol
+      // -----------------------------------------------------------------------
+      function generateVectorPdf() {
+        const { validPoints } = getParsedData();
+        const bounds = computeBounds(validPoints);
+        const pageW = 792, pageH = 612; // Landscape Letter (pt)
+
+        const activeLineKeys = ['best', 'max', 'min'].filter(k => state.lines[k].active);
+        const hasTitle = state.axes.title.trim().length > 0;
+        const showLegend = state.exportOpts.includeLegend && activeLineKeys.length > 0;
+
+        const summaryInfo = state.exportOpts.includeSummary ? getSummaryInfo() : null;
+        const summaryLines = [];
+        if (state.exportOpts.includeSummary && summaryInfo) {
+          summaryInfo.eqLines.forEach(l => summaryLines.push(l));
+          if (summaryInfo.unc) {
+            const u = summaryInfo.unc;
+            const pm = u.pctM !== null ? ` (${formatNum(u.pctM)}%)` : '';
+            const pc = u.pctC !== null ? ` (${formatNum(u.pctC)}%)` : '';
+            summaryLines.push(`Gradient: m = ${formatNum(u.refM)} ± ${formatNum(u.dm)}${pm}   |   Y-Intercept: c = ${formatNum(u.refC)} ± ${formatNum(u.dc)}${pc}`);
+          }
+        }
+        const summaryH = summaryLines.length > 0 ? (summaryLines.length * 14 + 16) : 0;
+
+        const mLeft = 74, mRight = 38;
+        const mTop = (hasTitle ? 54 : 34) + (showLegend ? 20 : 6);
+        const mBottom = 58 + (summaryH > 0 ? summaryH + 14 : 0);
+
+        const pLeft = mLeft;
+        const pRight = pageW - mRight;
+        const pBottom = mBottom;
+        const pTop = pageH - mTop;
+        const pW = pRight - pLeft;
+        const pH = pTop - pBottom;
+
+        const d2x = (x) => pLeft + ((x - bounds.xMin) / (bounds.xMax - bounds.xMin)) * pW;
+        const d2y = (y) => pBottom + ((y - bounds.yMin) / (bounds.yMax - bounds.yMin)) * pH;
+        const f = (n) => Number(n).toFixed(2);
+
+        // Rich-text PDF helper supporting IB Physics superscripts & Symbol font
+        const SYMBOL_MAP = {
+          'Δ': 'D', 'θ': 'q', 'Ω': 'W', 'π': 'p', 'μ': 'm', '√': '\\326'
+        };
+        const SUP_MAP = {
+          '²': '2', '³': '3', '¹': '1', '⁻': '-'
+        };
+
+        function escPdf(str) {
+          return str.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+        }
+
+        function tokenizeRichText(text, bold) {
+          const baseFont = bold ? 'F2' : 'F1';
+          const runs = [];
+          let cur = null;
+          for (const ch of String(text)) {
+            let font = baseFont, sup = false, out = ch, isRawOctal = false;
+            if (SYMBOL_MAP[ch]) {
+              font = 'F3';
+              out = SYMBOL_MAP[ch];
+              isRawOctal = out.startsWith('\\');
+            } else if (SUP_MAP[ch]) {
+              font = baseFont;
+              sup = true;
+              out = SUP_MAP[ch];
+            } else if (ch === '±') {
+              out = '\\261'; isRawOctal = true;
+            } else if (ch === '×') {
+              out = '\\327'; isRawOctal = true;
+            } else if (ch === '−' || ch === '–') {
+              out = '-';
+            } else if (ch.charCodeAt(0) > 126) {
+              out = '?';
+            }
+
+            if (cur && cur.font === font && cur.sup === sup) {
+              cur.text += isRawOctal ? out : escPdf(out);
+              cur.charCount += 1;
+            } else {
+              cur = { font, sup, text: isRawOctal ? out : escPdf(out), charCount: 1 };
+              runs.push(cur);
+            }
+          }
+          return runs;
+        }
+
+        function approxTextWidth(runs, size) {
+          let w = 0;
+          for (const r of runs) {
+            const s = r.sup ? size * 0.68 : size;
+            w += r.charCount * s * 0.54;
+          }
+          return w;
+        }
+
+        const cmds = [];
+
+        function drawRichText(text, x, y, size, opts = {}) {
+          const { bold = false, align = 'left', rotate90 = false, rgb = [0.059, 0.090, 0.165] } = opts;
+          const runs = tokenizeRichText(text, bold);
+          const totalW = approxTextWidth(runs, size);
+          let dx = 0;
+          if (align === 'center') dx = -totalW / 2;
+          else if (align === 'right') dx = -totalW;
+
+          cmds.push('q');
+          cmds.push(`${rgb[0]} ${rgb[1]} ${rgb[2]} rg`);
+          cmds.push('BT');
+          if (rotate90) {
+            cmds.push(`0 1 -1 0 ${f(x)} ${f(y + dx)} Tm`);
+          } else {
+            cmds.push(`1 0 0 1 ${f(x + dx)} ${f(y)} Tm`);
+          }
+          for (const r of runs) {
+            const sz = r.sup ? size * 0.68 : size;
+            const rise = r.sup ? size * 0.36 : 0;
+            cmds.push(`/${r.font} ${f(sz)} Tf ${f(rise)} Ts (${r.text}) Tj`);
+          }
+          cmds.push('0 Ts ET Q');
+        }
+
+        function drawCircle(cx, cy, r, fillRgb, strokeRgb, strokeW) {
+          const k = 0.55228475 * r;
+          cmds.push('q');
+          if (fillRgb) cmds.push(`${fillRgb[0]} ${fillRgb[1]} ${fillRgb[2]} rg`);
+          if (strokeRgb) cmds.push(`${strokeRgb[0]} ${strokeRgb[1]} ${strokeRgb[2]} RG ${f(strokeW || 0.8)} w`);
+          cmds.push(`${f(cx + r)} ${f(cy)} m`);
+          cmds.push(`${f(cx + r)} ${f(cy + k)} ${f(cx + k)} ${f(cy + r)} ${f(cx)} ${f(cy + r)} c`);
+          cmds.push(`${f(cx - k)} ${f(cy + r)} ${f(cx - r)} ${f(cy + k)} ${f(cx - r)} ${f(cy)} c`);
+          cmds.push(`${f(cx - r)} ${f(cy - k)} ${f(cx - k)} ${f(cy - r)} ${f(cx)} ${f(cy - r)} c`);
+          cmds.push(`${f(cx + k)} ${f(cy - r)} ${f(cx + r)} ${f(cy - k)} ${f(cx + r)} ${f(cy)} c`);
+          cmds.push(fillRgb && strokeRgb ? 'B' : (fillRgb ? 'f' : 'S'));
+          cmds.push('Q');
+        }
+
+        // Title
+        if (hasTitle) {
+          drawRichText(state.axes.title.trim(), pLeft + pW / 2, pageH - 34, 14, { bold: true, align: 'center' });
+        }
+
+        // Legend outside plot box
+        if (showLegend) {
+          const ly = pTop + 11;
+          let cx = pRight;
+          for (let i = activeLineKeys.length - 1; i >= 0; i--) {
+            const key = activeLineKeys[i];
+            const meta = LINE_META[key];
+            const itemW = meta.label.length * 5.8 + 28;
+            cx -= itemW;
+            cmds.push(`q ${meta.rgb.join(' ')} RG ${f(meta.width * 0.85)} w ${meta.pdfDash} ${f(cx)} ${f(ly + 3)} m ${f(cx + 18)} ${f(ly + 3)} l S Q`);
+            drawRichText(meta.label, cx + 22, ly, 9.5, { bold: true, rgb: [0.2, 0.255, 0.333] });
+            cx -= 10;
+          }
+        }
+
+        // Clipped Gridlines
+        const xTickData = generateTicks(bounds.xMin, bounds.xMax, 7);
+        const yTickData = generateTicks(bounds.yMin, bounds.yMax, 6);
+
+        cmds.push(`q ${f(pLeft)} ${f(pBottom)} ${f(pW)} ${f(pH)} re W n`);
+
+        if (state.settings.gridStyle === 'minor') {
+          cmds.push('0.945 0.961 0.976 RG 0.5 w');
+          const xm = xTickData.step / 5, ym = yTickData.step / 5;
+          for (let v = Math.floor(bounds.xMin / xm) * xm, g = 0; v <= bounds.xMax + xm * 0.1 && g < 350; v += xm, g++) {
+            const sx = d2x(v);
+            cmds.push(`${f(sx)} ${f(pBottom)} m ${f(sx)} ${f(pTop)} l S`);
+          }
+          for (let v = Math.floor(bounds.yMin / ym) * ym, g = 0; v <= bounds.yMax + ym * 0.1 && g < 350; v += ym, g++) {
+            const sy = d2y(v);
+            cmds.push(`${f(pLeft)} ${f(sy)} m ${f(pRight)} ${f(sy)} l S`);
+          }
+        }
+
+        // Major Grid
+        cmds.push('0.886 0.910 0.941 RG 0.7 w');
+        for (const tx of xTickData.ticks) {
+          const sx = d2x(tx);
+          cmds.push(`${f(sx)} ${f(pBottom)} m ${f(sx)} ${f(pTop)} l S`);
+        }
+        for (const ty of yTickData.ticks) {
+          const sy = d2y(ty);
+          cmds.push(`${f(pLeft)} ${f(sy)} m ${f(pRight)} ${f(sy)} l S`);
+        }
+
+        // Zero Guides
+        cmds.push('0.580 0.639 0.722 RG 0.9 w');
+        if (bounds.xMin <= 0 && bounds.xMax >= 0) {
+          const zx = d2x(0);
+          cmds.push(`${f(zx)} ${f(pBottom)} m ${f(zx)} ${f(pTop)} l S`);
+        }
+        if (bounds.yMin <= 0 && bounds.yMax >= 0) {
+          const zy = d2y(0);
+          cmds.push(`${f(pLeft)} ${f(zy)} m ${f(pRight)} ${f(zy)} l S`);
+        }
+
+        // Error Bars & Points
+        const cap = 3.2;
+        for (const pt of validPoints) {
+          const cx = d2x(pt.x), cy = d2y(pt.y);
+          cmds.push('0.2 0.255 0.333 RG 0.9 w [] 0 d');
+          if (pt.dx > 0) {
+            const xL = d2x(pt.x - pt.dx), xR = d2x(pt.x + pt.dx);
+            cmds.push(`${f(xL)} ${f(cy)} m ${f(xR)} ${f(cy)} l ${f(xL)} ${f(cy - cap)} m ${f(xL)} ${f(cy + cap)} l ${f(xR)} ${f(cy - cap)} m ${f(xR)} ${f(cy + cap)} l S`);
+          }
+          if (pt.dy > 0) {
+            const yB = d2y(pt.y - pt.dy), yT = d2y(pt.y + pt.dy);
+            cmds.push(`${f(cx)} ${f(yB)} m ${f(cx)} ${f(yT)} l ${f(cx - cap)} ${f(yT)} m ${f(cx + cap)} ${f(yT)} l ${f(cx - cap)} ${f(yB)} m ${f(cx + cap)} ${f(yB)} l S`);
+          }
+          drawCircle(cx, cy, 3.0, [0.059, 0.090, 0.165], [1, 1, 1], 0.7);
+        }
+
+        // Active Manual Lines + Extension to x = 0
+        const originXVis = bounds.xMin <= 0 && bounds.xMax >= 0;
+        for (const key of activeLineKeys) {
+          const line = state.lines[key];
+          const meta = LINE_META[key];
+          const stats = computeLineStats(line);
+          if (!stats) continue;
+
+          if (originXVis && !stats.vertical) {
+            const minHX = Math.min(line.p1.x, line.p2.x);
+            const maxHX = Math.max(line.p1.x, line.p2.x);
+            const sx0 = d2x(0), sy0 = d2y(stats.c);
+            cmds.push(`q ${meta.rgb.join(' ')} RG 0.9 w [3 3] 0 d`);
+            if (0 < minHX) {
+              const near = line.p1.x <= line.p2.x ? line.p1 : line.p2;
+              cmds.push(`${f(sx0)} ${f(sy0)} m ${f(d2x(near.x))} ${f(d2y(near.y))} l S`);
+            } else if (0 > maxHX) {
+              const near = line.p1.x >= line.p2.x ? line.p1 : line.p2;
+              cmds.push(`${f(sx0)} ${f(sy0)} m ${f(d2x(near.x))} ${f(d2y(near.y))} l S`);
+            }
+            cmds.push('Q');
+            if (stats.c >= bounds.yMin && stats.c <= bounds.yMax) {
+              drawCircle(sx0, sy0, 2.6, [1, 1, 1], meta.rgb, 1.2);
+            }
+          }
+
+          cmds.push(`q ${meta.rgb.join(' ')} RG ${f(meta.width * 0.8)} w ${meta.pdfDash} 1 J`);
+          cmds.push(`${f(d2x(line.p1.x))} ${f(d2y(line.p1.y))} m ${f(d2x(line.p2.x))} ${f(d2y(line.p2.y))} l S Q`);
+        }
+
+        cmds.push('Q'); // End plot clip
+
+        // Plot Frame Border
+        cmds.push(`0.2 0.255 0.333 RG 1.1 w [] 0 d ${f(pLeft)} ${f(pBottom)} ${f(pW)} ${f(pH)} re S`);
+
+        // Ticks & Numeric Labels
+        for (const tx of xTickData.ticks) {
+          const sx = d2x(tx);
+          cmds.push(`0.2 0.255 0.333 RG 0.9 w ${f(sx)} ${f(pBottom)} m ${f(sx)} ${f(pBottom - 4)} l S`);
+          drawRichText(formatTick(tx), sx, pBottom - 15, 9.5, { align: 'center', rgb: [0.2, 0.255, 0.333] });
+        }
+        for (const ty of yTickData.ticks) {
+          const sy = d2y(ty);
+          cmds.push(`0.2 0.255 0.333 RG 0.9 w ${f(pLeft - 4)} ${f(sy)} m ${f(pLeft)} ${f(sy)} l S`);
+          drawRichText(formatTick(ty), pLeft - 7, sy - 3, 9.5, { align: 'right', rgb: [0.2, 0.255, 0.333] });
+        }
+
+        // Axis Labels
+        drawRichText(state.axes.xLabel.trim() || 'x', pLeft + pW / 2, pBottom - 34, 11, { bold: true, align: 'center' });
+        drawRichText(state.axes.yLabel.trim() || 'y', 24, pBottom + pH / 2, 11, { bold: true, align: 'center', rotate90: true });
+
+        // Optional Summary Box below plot
+        if (summaryH > 0) {
+          const boxTop = pBottom - 46;
+          const boxBottom = boxTop - summaryH;
+          cmds.push(`q 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.8 w ${f(pLeft)} ${f(boxBottom)} ${f(pW)} ${f(summaryH)} re B Q`);
+          summaryLines.forEach((lineTxt, i) => {
+            const isLastBold = i === summaryLines.length - 1 && !!summaryInfo.unc;
+            drawRichText(lineTxt, pLeft + 10, boxTop - 14 - i * 14, 9.5, { bold: isLastBold });
+          });
+        }
+
+        // Assemble PDF 1.4 Objects with exact TextEncoder byte offsets
+        const streamStr = cmds.join('\n') + '\n';
+        const enc = new TextEncoder();
+        const streamBytes = enc.encode(streamStr).length;
+
+        const objects = [
+          '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+          '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+          `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> >> /Contents 7 0 R >>\nendobj\n`,
+          '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n',
+          '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n',
+          '6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Symbol >>\nendobj\n',
+          `7 0 obj\n<< /Length ${streamBytes} >>\nstream\n${streamStr}endstream\nendobj\n`
+        ];
+
+        const header = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+        const parts = [header];
+        const offsets = [0];
+        let bytePos = enc.encode(header).length;
+
+        for (const obj of objects) {
+          offsets.push(bytePos);
+          parts.push(obj);
+          bytePos += enc.encode(obj).length;
+        }
+
+        const xrefStart = bytePos;
+        let xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+        for (let i = 1; i <= objects.length; i++) {
+          xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+        }
+        xref += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
+        parts.push(xref);
+
+        const pdfBlob = new Blob(parts, { type: 'application/pdf' });
+        const url = URL.createObjectURL(pdfBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = (els.expFilename.value.trim() || slugifyFilename(state.axes.title)) + '.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Downloaded Vector PDF.');
+      }
+
+      // -----------------------------------------------------------------------
+      // POINTER EVENTS FOR SMOOTH HANDLE DRAGGING
+      // -----------------------------------------------------------------------
+      els.graphSvg.addEventListener('pointerdown', (e) => {
+        const target = e.target;
+        if (!target.classList || !target.classList.contains('drag-handle')) return;
+        state.drag = {
+          lineKey: target.dataset.lineKey,
+          handleIdx: Number(target.dataset.handleIdx),
+          pointerId: e.pointerId
+        };
+        try { els.graphSvg.setPointerCapture(e.pointerId); } catch (_) {}
+        renderGraph();
+      });
+
+      els.graphSvg.addEventListener('pointermove', (e) => {
+        if (!state.drag) return;
+        const rect = els.graphSvg.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const pr = state.plotRect;
+        const cx = Math.max(pr.left, Math.min(pr.left + pr.width, sx));
+        const cy = Math.max(pr.top, Math.min(pr.top + pr.height, sy));
+
+        const b = state.currentBounds;
+        const dataX = b.xMin + ((cx - pr.left) / pr.width) * (b.xMax - b.xMin);
+        const dataY = b.yMin + ((pr.top + pr.height - cy) / pr.height) * (b.yMax - b.yMin);
+
+        const line = state.lines[state.drag.lineKey];
+        if (state.drag.handleIdx === 0) line.p1 = { x: dataX, y: dataY };
+        else line.p2 = { x: dataX, y: dataY };
+
+        const validPoints = renderGraph();
+        renderResults(validPoints);
+      });
+
+      function endDrag() {
+        if (!state.drag) return;
+        try { els.graphSvg.releasePointerCapture(state.drag.pointerId); } catch (_) {}
+        state.drag = null;
+        updateAll(true);
+      }
+      els.graphSvg.addEventListener('pointerup', endDrag);
+      els.graphSvg.addEventListener('pointercancel', endDrag);
+
+      // -----------------------------------------------------------------------
+      // SYNC INPUTS & EXAMPLE / BLANK DATA
+      // -----------------------------------------------------------------------
+      function syncAllInputsFromState() {
+        els.uncXMode.value = state.unc.xMode;
+        els.uncXVal.value = state.unc.xVal;
+        els.uncYMode.value = state.unc.yMode;
+        els.uncYVal.value = state.unc.yVal;
+
+        els.inpTitle.value = state.axes.title;
+        els.inpXLabel.value = state.axes.xLabel;
+        els.inpYLabel.value = state.axes.yLabel;
+        els.chkOrigin.checked = state.axes.includeOrigin;
+        els.chkOriginQuick.checked = state.axes.includeOrigin;
+        els.chkAutoScale.checked = state.axes.autoScale;
+        els.inpXMin.value = state.axes.xMin;
+        els.inpXMax.value = state.axes.xMax;
+        els.inpYMin.value = state.axes.yMin;
+        els.inpYMax.value = state.axes.yMax;
+
+        const dis = state.axes.autoScale;
+        [els.inpXMin, els.inpXMax, els.inpYMin, els.inpYMax].forEach(inp => {
+          inp.disabled = dis;
+          inp.style.opacity = dis ? '0.55' : '1';
+        });
+
+        els.selGrid.value = state.settings.gridStyle;
+        els.setGrid.value = state.settings.gridStyle;
+        els.setHelpMode.checked = state.settings.helpMode;
+        els.setAutoFit.checked = state.settings.autoFit;
+        els.setHitFeedback.checked = state.settings.hitFeedback;
+        els.setNonLinear.checked = state.settings.nonLinearTools;
+        els.setPrecMode.value = state.settings.precisionMode;
+        els.setPrecVal.value = String(state.settings.precisionVal);
+        updatePresetUrlPreview();
+      }
+
+      function loadExamplePendulum(triggerSave = true) {
+        state.unc = { xMode: 'constant', xVal: '0.01', yMode: 'perRow', yVal: '0.12' };
+        state.axes = {
+          title: 'Period Squared vs. Pendulum Length',
+          xLabel: 'Length, L / m',
+          yLabel: 'Period squared, T² / s²',
+          autoScale: true,
+          xMin: '', xMax: '', yMin: '', yMax: '',
+          includeOrigin: true
+        };
+        state.rows = [
+          { id: nextRowId++, x: '0.20', dx: '', y: '0.82', dy: '0.08' },
+          { id: nextRowId++, x: '0.40', dx: '', y: '1.63', dy: '0.10' },
+          { id: nextRowId++, x: '0.60', dx: '', y: '2.44', dy: '0.12' },
+          { id: nextRowId++, x: '0.80', dx: '', y: '3.20', dy: '0.14' },
+          { id: nextRowId++, x: '1.00', dx: '', y: '4.05', dy: '0.16' },
+          { id: nextRowId++, x: '1.20', dx: '', y: '4.82', dy: '0.18' }
+        ];
+        syncAllInputsFromState();
+        renderTable();
+        const { validPoints } = getParsedData();
+        state.currentBounds = computeBounds(validPoints);
+        state.lines.best = { active: true,  p1: { x: 0.18, y: 0.72 }, p2: { x: 1.22, y: 4.92 } };
+        state.lines.max  = { active: false, p1: null, p2: null };
+        state.lines.min  = { active: false, p1: null, p2: null };
+        updateAll(triggerSave);
+      }
+
+      function clearWorkspace() {
+        state.rows = [];
+        for (let i = 0; i < 6; i++) addEmptyRow();
+        state.axes = {
+          title: '', xLabel: '', yLabel: '',
+          autoScale: true, xMin: '', xMax: '', yMin: '', yMax: '',
+          includeOrigin: true
+        };
+        state.lines = {
+          best: { active: false, p1: null, p2: null },
+          max:  { active: false, p1: null, p2: null },
+          min:  { active: false, p1: null, p2: null }
+        };
+        syncAllInputsFromState();
+        renderTable();
+        updateAll(true);
+      }
+
+      // -----------------------------------------------------------------------
+      // MODALS & DRAWER HELPERS
+      // -----------------------------------------------------------------------
+      function closeAllOverlays() {
+        [els.modalNew, els.modalExport, els.modalPrivacy].forEach(m => m.classList.remove('open'));
+        els.drawerSettings.classList.remove('open');
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.dataset.closeModal).classList.remove('open');
+        });
+      });
+
+      [els.modalNew, els.modalExport, els.modalPrivacy].forEach(modal => {
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+      });
+
+      els.drawerSettings.addEventListener('click', (e) => {
+        if (e.target === els.drawerSettings) els.drawerSettings.classList.remove('open');
+      });
+      els.btnCloseSettings.addEventListener('click', () => els.drawerSettings.classList.remove('open'));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllOverlays();
+      });
+
+      // -----------------------------------------------------------------------
+      // EVENT WIRING
+      // -----------------------------------------------------------------------
+      // Tabs
+      els.tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          els.tabBtns.forEach(b => {
+            const active = b.dataset.tab === target;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', active);
+          });
+          els.tabContents.forEach(sec => sec.classList.toggle('active', sec.id === 'tab-' + target));
+        });
+      });
+
+      // Top Bar
+      els.btnNew.addEventListener('click', () => els.modalNew.classList.add('open'));
+      els.btnNewSaveFirst.addEventListener('click', () => downloadJsonFile());
+      els.btnConfirmNew.addEventListener('click', () => {
+        els.modalNew.classList.remove('open');
+        clearWorkspace();
+        showToast('Started a new blank graph.');
+      });
+
+      els.btnSave.addEventListener('click', downloadJsonFile);
+      els.btnOpen.addEventListener('click', () => {
+        els.fileOpenInput.value = '';
+        els.fileOpenInput.click();
+      });
+      els.fileOpenInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            restoreProject(parsed);
+            scheduleAutosave();
+            showToast(`Opened "${file.name}".`);
+          } catch (_) {
+            showToast('Could not open file: invalid PIBgrapher .json format.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      els.btnExample.addEventListener('click', () => {
+        loadExamplePendulum(true);
+        showToast('Loaded IB Physics Pendulum (T² vs L) example.');
+      });
+
+      els.btnSettings.addEventListener('click', () => {
+        updatePresetUrlPreview();
+        els.drawerSettings.classList.add('open');
+      });
+
+      els.btnPrivacy.addEventListener('click', () => els.modalPrivacy.classList.add('open'));
+
+      els.btnExport.addEventListener('click', () => {
+        els.expFilename.value = slugifyFilename(state.axes.title);
+        els.expIncludeLegend.checked = state.exportOpts.includeLegend;
+        els.expIncludeSummary.checked = state.exportOpts.includeSummary;
+        els.modalExport.classList.add('open');
+      });
+
+      // Export Modal Controls
+      els.expIncludeLegend.addEventListener('change', () => { state.exportOpts.includeLegend = els.expIncludeLegend.checked; });
+      els.expIncludeSummary.addEventListener('change', () => { state.exportOpts.includeSummary = els.expIncludeSummary.checked; });
+      document.querySelectorAll('input[name="exp-bg"]').forEach(r => {
+        r.addEventListener('change', () => { if (r.checked) state.exportOpts.pngBg = r.value; });
+      });
+      els.btnDlPng.addEventListener('click', () => downloadRaster('png'));
+      els.btnDlJpg.addEventListener('click', () => downloadRaster('jpg'));
+      els.btnDlPdf.addEventListener('click', generateVectorPdf);
+      els.btnCopyImageModal.addEventListener('click', copyImageToClipboard);
+      els.btnCopyImageQuick.addEventListener('click', copyImageToClipboard);
+
+      // Data Tab
+      els.uncXMode.addEventListener('change', () => { state.unc.xMode = els.uncXMode.value; renderTable(); updateAll(); });
+      els.uncXVal.addEventListener('input', () => { state.unc.xVal = els.uncXVal.value; updateAll(); });
+      els.uncYMode.addEventListener('change', () => { state.unc.yMode = els.uncYMode.value; renderTable(); updateAll(); });
+      els.uncYVal.addEventListener('input', () => { state.unc.yVal = els.uncYVal.value; updateAll(); });
+      els.chkPullHeaders.addEventListener('change', () => { state.pullHeaderOnPaste = els.chkPullHeaders.checked; });
+      els.btnAddRow.addEventListener('click', () => { addEmptyRow(); renderTable(); });
+
+      // Axes & Labels Tab
+      [els.inpTitle, els.inpXLabel, els.inpYLabel].forEach(inp => {
+        inp.addEventListener('focus', () => { state.lastFocusedInput = inp; });
+        inp.addEventListener('input', () => {
+          state.axes.title = els.inpTitle.value;
+          state.axes.xLabel = els.inpXLabel.value;
+          state.axes.yLabel = els.inpYLabel.value;
+          updateAll();
+        });
+      });
+
+      SYMBOLS.forEach(sym => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sym-btn';
+        b.textContent = sym;
+        b.title = `Insert ${sym}`;
+        b.addEventListener('mousedown', (e) => e.preventDefault());
+        b.addEventListener('click', () => {
+          const target = state.lastFocusedInput || els.inpYLabel;
+          target.focus();
+          const start = target.selectionStart ?? target.value.length;
+          const end = target.selectionEnd ?? target.value.length;
+          target.value = target.value.slice(0, start) + sym + target.value.slice(end);
+          const pos = start + sym.length;
+          target.setSelectionRange(pos, pos);
+          target.dispatchEvent(new Event('input'));
+        });
+        els.symbolStrip.appendChild(b);
+      });
+
+      function setIncludeOrigin(val) {
+        state.axes.includeOrigin = val;
+        els.chkOrigin.checked = val;
+        els.chkOriginQuick.checked = val;
+        updateAll();
+      }
+      els.chkOrigin.addEventListener('change', () => setIncludeOrigin(els.chkOrigin.checked));
+      els.chkOriginQuick.addEventListener('change', () => setIncludeOrigin(els.chkOriginQuick.checked));
+
+      els.chkAutoScale.addEventListener('change', () => {
+        state.axes.autoScale = els.chkAutoScale.checked;
+        if (!state.axes.autoScale) {
+          state.axes.xMin = state.currentBounds.xMin;
+          state.axes.xMax = state.currentBounds.xMax;
+          state.axes.yMin = state.currentBounds.yMin;
+          state.axes.yMax = state.currentBounds.yMax;
+        }
+        syncAllInputsFromState();
+        updateAll();
+      });
+
+      els.btnAutoScaleQuick.addEventListener('click', () => {
+        state.axes.autoScale = true;
+        syncAllInputsFromState();
+        updateAll();
+        showToast('Axes auto-scaled to fit data.');
+      });
+
+      [[els.inpXMin, 'xMin'], [els.inpXMax, 'xMax'], [els.inpYMin, 'yMin'], [els.inpYMax, 'yMax']].forEach(([inp, k]) => {
+        inp.addEventListener('input', () => { state.axes[k] = inp.value; updateAll(); });
+      });
+
+      function setGridStyle(val) {
+        state.settings.gridStyle = val;
+        els.selGrid.value = val;
+        els.setGrid.value = val;
+        updatePresetUrlPreview();
+        updateAll();
+      }
+      els.selGrid.addEventListener('change', () => setGridStyle(els.selGrid.value));
+      els.setGrid.addEventListener('change', () => setGridStyle(els.setGrid.value));
+
+      // Lines & Results Tab
+      ['best', 'max', 'min'].forEach(key => {
+        const cap = key.charAt(0).toUpperCase() + key.slice(1);
+        els['chkLine' + cap].addEventListener('change', () => {
+          state.lines[key].active = els['chkLine' + cap].checked;
+          if (state.lines[key].active && (!state.lines[key].p1 || !state.lines[key].p2)) {
+            const { validPoints } = getParsedData();
+            const def = getDefaultHandles(key, validPoints);
+            state.lines[key].p1 = def.p1;
+            state.lines[key].p2 = def.p2;
+          }
+          updateAll();
+        });
+        els['btnReset' + cap].addEventListener('click', () => {
+          const { validPoints } = getParsedData();
+          const def = getDefaultHandles(key, validPoints);
+          state.lines[key].p1 = def.p1;
+          state.lines[key].p2 = def.p2;
+          updateAll();
+          showToast(`Reset ${LINE_META[key].label} handles.`);
+        });
+      });
+
+      els.btnCopyResults.addEventListener('click', () => {
+        copyTextToClipboard(buildPlainTextResults(), 'Results copied to clipboard.');
+      });
+
+      // Settings Drawer Controls
+      els.setHelpMode.addEventListener('change', () => {
+        state.settings.helpMode = els.setHelpMode.checked;
+        updatePresetUrlPreview();
+        updateAll();
+      });
+      els.setAutoFit.addEventListener('change', () => {
+        state.settings.autoFit = els.setAutoFit.checked;
+        updatePresetUrlPreview();
+        updateAll();
+      });
+      els.setHitFeedback.addEventListener('change', () => {
+        state.settings.hitFeedback = els.setHitFeedback.checked;
+        updatePresetUrlPreview();
+        updateAll();
+      });
+      els.setNonLinear.addEventListener('change', () => {
+        state.settings.nonLinearTools = els.setNonLinear.checked;
+        updatePresetUrlPreview();
+        scheduleAutosave();
+      });
+      els.setPrecMode.addEventListener('change', () => {
+        state.settings.precisionMode = els.setPrecMode.value;
+        updatePresetUrlPreview();
+        updateAll();
+      });
+      els.setPrecVal.addEventListener('change', () => {
+        state.settings.precisionVal = Number(els.setPrecVal.value);
+        updatePresetUrlPreview();
+        updateAll();
+      });
+
+      // Teacher Quick Presets
+      els.presetIntro.addEventListener('click', () => {
+        Object.assign(state.settings, { helpMode: true, autoFit: false, hitFeedback: true, nonLinearTools: false, gridStyle: 'minor' });
+        syncAllInputsFromState();
+        updateAll();
+        showToast('Applied "Intro Linear Lesson" preset.');
+      });
+      els.presetIA.addEventListener('click', () => {
+        Object.assign(state.settings, { helpMode: false, autoFit: false, hitFeedback: true, nonLinearTools: true, gridStyle: 'major' });
+        syncAllInputsFromState();
+        updateAll();
+        showToast('Applied "IA / Lab Report Mode" preset.');
+      });
+      els.presetSelfCheck.addEventListener('click', () => {
+        Object.assign(state.settings, { helpMode: true, autoFit: true, hitFeedback: true });
+        syncAllInputsFromState();
+        updateAll();
+        showToast('Applied "Self-Check Practice" preset.');
+      });
+      els.btnCopyPresetUrl.addEventListener('click', () => {
+        copyTextToClipboard(els.presetUrlInput.value, 'Preset link copied to clipboard.');
+      });
+
+      // Responsive SVG Observer
+      const ro = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const { width, height } = entry.contentRect;
+          if (width > 0 && height > 0) {
+            state.svgSize = { width, height };
+            renderGraph();
+          }
+        }
+      });
+      ro.observe(els.graphContainer);
+
+      // -----------------------------------------------------------------------
+      // STARTUP INITIALIZATION
+      // -----------------------------------------------------------------------
+      window.addEventListener('DOMContentLoaded', () => {
+        const rect = els.graphContainer.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          state.svgSize = { width: rect.width, height: rect.height };
+        }
+
+        let loadedFromStorage = false;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            restoreProject(JSON.parse(raw));
+            loadedFromStorage = true;
+          }
+        } catch (_) {}
+
+        if (!loadedFromStorage) {
+          loadExamplePendulum(false);
+        }
+
+        const presetApplied = applyUrlPresets();
+        syncAllInputsFromState();
+        updateAll(false);
+        if (presetApplied) {
+          showToast('Teacher preset settings applied from link.');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
